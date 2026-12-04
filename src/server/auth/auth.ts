@@ -9,11 +9,13 @@ import { magicLink } from "better-auth/plugins/magic-link";
 import { BRAND_NAME } from "@/config/brand";
 import { env } from "@/config/env";
 import { prisma } from "@/server/db";
-import { sendMagicLinkEmail, sendResetPasswordEmail } from "./emails";
+import { sendMagicLinkEmail, sendResetPasswordEmail, sendVerificationEmail } from "./emails";
 
 export const MIN_PASSWORD_LENGTH = 8;
 /** Ссылка для входа живёт 15 минут. */
 export const MAGIC_LINK_TTL_SECONDS = 15 * 60;
+/** Ссылка подтверждения почты живёт сутки. */
+export const EMAIL_VERIFICATION_TTL_SECONDS = 24 * 60 * 60;
 
 function createAuth() {
   const config = env();
@@ -25,9 +27,24 @@ function createAuth() {
     emailAndPassword: {
       enabled: true,
       minPasswordLength: MIN_PASSWORD_LENGTH,
-      autoSignIn: true,
+      // Пароль начинает работать только после подтверждения почты. Иначе чужой адрес можно
+      // «занять» заранее: зарегистрироваться на него со своим паролем и дождаться, пока
+      // настоящий владелец войдёт по ссылке или примет приглашение.
+      requireEmailVerification: true,
+      autoSignIn: false,
+      revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
         await sendResetPasswordEmail(user.email, url);
+      },
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      // Попытка войти с неподтверждённой почтой отправляет письмо ещё раз.
+      sendOnSignIn: true,
+      autoSignInAfterVerification: true,
+      expiresIn: EMAIL_VERIFICATION_TTL_SECONDS,
+      sendVerificationEmail: async ({ user, url }) => {
+        await sendVerificationEmail(user.email, url);
       },
     },
     session: {
@@ -35,6 +52,8 @@ function createAuth() {
       updateAge: 60 * 60 * 24,
     },
     plugins: [
+      // Вход по ссылке подтверждает почту. Если аккаунт до этого не был подтверждён, библиотека
+      // удаляет его пароль и сессии — тест tests/integration/auth.test.ts закрепляет это поведение.
       magicLink({
         expiresIn: MAGIC_LINK_TTL_SECONDS,
         sendMagicLink: async ({ email, url }) => {

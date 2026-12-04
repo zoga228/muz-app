@@ -21,6 +21,15 @@ export async function sendMagicLinkEmail(to: string, url: string): Promise<void>
   });
 }
 
+export async function sendVerificationEmail(to: string, url: string): Promise<void> {
+  const t = translator();
+  await sendEmail({
+    to,
+    subject: t("verifyEmail.subject", { brand: BRAND_NAME }),
+    text: t("verifyEmail.text", { brand: BRAND_NAME, url }),
+  });
+}
+
 export async function sendResetPasswordEmail(to: string, url: string): Promise<void> {
   const t = translator();
   await sendEmail({
