@@ -1,0 +1,37 @@
+{
+  "actions": {
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "close": "Закрыть",
+    "back": "Назад",
+    "continue": "Продолжить",
+    "delete": "Удалить",
+    "copy": "Скопировать",
+    "copied": "Скопировано",
+    "retry": "Повторить",
+    "open": "Открыть",
+    "signOut": "Выйти"
+  },
+  "theme": {
+    "label": "Тема",
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "system": "Как в системе"
+  },
+  "status": {
+    "connected": "Подключено",
+    "notConnected": "Не подключено",
+    "loading": "Загрузка…",
+    "soon": "Скоро"
+  },
+  "roles": {
+    "OWNER": "Владелец",
+    "MANAGER": "Менеджер"
+  },
+  "currency": {
+    "kzt": "₸",
+    "pricePending": "[₸]",
+    "pricePendingHint": "цена уточняется",
+    "perMonth": "в месяц"
+  }
+}

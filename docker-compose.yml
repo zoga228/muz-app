@@ -1,0 +1,24 @@
+# Вариант запуска с Docker: PostgreSQL в контейнере вместо встроенной базы.
+#   docker compose up -d db
+#   в .env: DATABASE_URL=postgresql://muz:muz@localhost:5432/muz
+#   npm run dev
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: muz
+      POSTGRES_PASSWORD: muz
+      POSTGRES_DB: muz
+    ports:
+      - "5432:5432"
+    volumes:
+      - muz-pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U muz -d muz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  muz-pg:
