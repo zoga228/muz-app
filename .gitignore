@@ -48,3 +48,4 @@ next-env.d.ts
 /playwright-report/
 /.next-*/
 /shots/
+/.next-e2e/
