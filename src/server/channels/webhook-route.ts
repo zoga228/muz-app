@@ -8,7 +8,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { env } from "@/config/env";
-import { ingestWebhook } from "./ingest";
+import { ingestWebhook, MAX_WEBHOOK_BYTES } from "./ingest";
 import { drainInbound } from "./service";
 import { SIGNATURE_HEADER } from "./signature";
 import type { ChannelTypeName } from "./types";
@@ -30,8 +30,34 @@ export function verifyWebhookSubscription(request: Request): Response {
   return new Response("forbidden", { status: 403 });
 }
 
+/**
+ * Тело запроса не больше `limit` байт. Читается по частям: слишком большое тело обрывается сразу,
+ * а не собирается целиком в память перед проверкой. `null` — тело больше лимита.
+ */
+export async function readBodyLimited(request: Request, limit: number): Promise<string | null> {
+  const declared = Number(request.headers.get("content-length") ?? "");
+  if (Number.isFinite(declared) && declared > limit) return null;
+  if (!request.body) return "";
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 export async function receiveWebhook(type: ChannelTypeName, request: Request): Promise<Response> {
-  const body = await request.text();
+  const body = await readBodyLimited(request, MAX_WEBHOOK_BYTES);
+  if (body === null) return new Response("too_large", { status: 413 });
   const result = await ingestWebhook(type, body, request.headers.get(SIGNATURE_HEADER));
   if (!result.ok) {
     const status = result.reason === "signature" ? 401 : result.reason === "too_large" ? 413 : 400;

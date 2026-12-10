@@ -159,3 +159,27 @@ describe("симулятор собирает пакеты в формате Met
     expect(simulatorClientId("WHATSAPP", "Айгерим")).not.toBe(simulatorClientId("WHATSAPP", "Данияр"));
   });
 });
+
+describe("тело вебхука читается с ограничением размера", () => {
+  it("обычное тело читается, слишком большое — обрывается без сборки целиком", async () => {
+    const { readBodyLimited } = await import("@/server/channels/webhook-route");
+    expect(await readBodyLimited(new Request("http://x", { method: "POST", body: "привет" }), 100)).toBe("привет");
+
+    // Заявленная длина больше лимита — отказ до чтения.
+    const declared = new Request("http://x", { method: "POST", body: "x", headers: { "content-length": "5000" } });
+    expect(await readBodyLimited(declared, 100)).toBeNull();
+
+    // Поток без заявленной длины: чтение обрывается на превышении, остаток не запрашивается.
+    let pulled = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        controller.enqueue(new Uint8Array(64));
+        if (pulled > 1000) controller.close();
+      },
+    });
+    const streamed = new Request("http://x", { method: "POST", body: stream, duplex: "half" } as RequestInit);
+    expect(await readBodyLimited(streamed, 100)).toBeNull();
+    expect(pulled).toBeLessThan(10);
+  });
+});
