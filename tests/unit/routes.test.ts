@@ -38,9 +38,19 @@ describe("safeNextPath: куда вести после входа", () => {
     }
   });
 
+  it("пробелы и управляющие символы отклоняются: браузер выбрасывает их и склеивает «//»", () => {
+    for (const value of ["/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/\u0000/evil.example", "/ /evil.example", "/home\u007f"]) {
+      expect(safeNextPath(value), JSON.stringify(value)).toBe(ROUTES.home);
+    }
+  });
+
+  it("путь возвращается нормализованным", () => {
+    expect(safeNextPath("/home/../inbox")).toBe("/inbox");
+  });
+
   it("результат всегда остаётся на нашем сайте", () => {
     const origin = "https://app.example";
-    for (const value of ["/home", "//evil.example", "/\\evil.example", "https://evil.example", "/invite/x?next=//evil.example"]) {
+    for (const value of ["/home", "//evil.example", "/\\evil.example", "/\t/evil.example", "https://evil.example", "/invite/x?next=//evil.example"]) {
       expect(new URL(safeNextPath(value), origin).origin, value).toBe(origin);
     }
   });

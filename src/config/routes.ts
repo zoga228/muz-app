@@ -59,8 +59,24 @@ export function isCabinetPath(pathname: string): boolean {
   return CABINET_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
-/** Куда вести после входа. Принимает только внутренние пути — защита от открытого перенаправления. */
+/** Служебный адрес-основа: с ним проверяем, что путь не уводит на другой сайт. */
+const PROBE_ORIGIN = "http://muz.invalid";
+
+/**
+ * Куда вести после входа. Принимает только внутренние пути — защита от открытого перенаправления.
+ * Пробелы и управляющие символы отклоняются: браузер выбрасывает из адреса табуляцию и переводы
+ * строки, и `/\t/evil.example` превратился бы в `//evil.example`. Затем путь разбирается как адрес
+ * и обязан остаться на нашем сайте; возвращается уже нормализованный путь.
+ */
 export function safeNextPath(next: string | null | undefined, fallback: string = ROUTES.home): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
-  return next;
+  if (/[\s\u0000-\u001f\u007f]/.test(next)) return fallback;
+  let url: URL;
+  try {
+    url = new URL(next, PROBE_ORIGIN);
+  } catch {
+    return fallback;
+  }
+  if (url.origin !== PROBE_ORIGIN) return fallback;
+  return `${url.pathname}${url.search}${url.hash}`;
 }
