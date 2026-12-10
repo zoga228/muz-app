@@ -48,9 +48,15 @@ describe("safeNextPath: куда вести после входа", () => {
     expect(safeNextPath("/home/../inbox")).toBe("/inbox");
   });
 
+  it("точки в пути не схлопываются в «//»", () => {
+    for (const value of ["/.//evil.example", "/%2e//evil.example", "/%2E//evil.example", "/a/..//evil.example", "/./%2e//evil.example"]) {
+      expect(safeNextPath(value), value).toBe(ROUTES.home);
+    }
+  });
+
   it("результат всегда остаётся на нашем сайте", () => {
     const origin = "https://app.example";
-    for (const value of ["/home", "//evil.example", "/\\evil.example", "/\t/evil.example", "https://evil.example", "/invite/x?next=//evil.example"]) {
+    for (const value of ["/home", "//evil.example", "/\\evil.example", "/\t/evil.example", "/.//evil.example", "/%2e//evil.example", "https://evil.example", "/invite/x?next=//evil.example"]) {
       expect(new URL(safeNextPath(value), origin).origin, value).toBe(origin);
     }
   });

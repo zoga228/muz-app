@@ -66,7 +66,9 @@ const PROBE_ORIGIN = "http://muz.invalid";
  * Куда вести после входа. Принимает только внутренние пути — защита от открытого перенаправления.
  * Пробелы и управляющие символы отклоняются: браузер выбрасывает из адреса табуляцию и переводы
  * строки, и `/\t/evil.example` превратился бы в `//evil.example`. Затем путь разбирается как адрес
- * и обязан остаться на нашем сайте; возвращается уже нормализованный путь.
+ * и обязан остаться на нашем сайте; возвращается уже нормализованный путь. Нормализованный путь
+ * проверяется ещё раз: точки в пути (`/.//evil.example`, `/%2e//evil.example`) после разбора
+ * схлопываются в `//evil.example`.
  */
 export function safeNextPath(next: string | null | undefined, fallback: string = ROUTES.home): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
@@ -78,5 +80,7 @@ export function safeNextPath(next: string | null | undefined, fallback: string =
     return fallback;
   }
   if (url.origin !== PROBE_ORIGIN) return fallback;
-  return `${url.pathname}${url.search}${url.hash}`;
+  const path = `${url.pathname}${url.search}${url.hash}`;
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return fallback;
+  return path;
 }
