@@ -35,6 +35,25 @@ const schema = z.object({
   EMAIL_PROVIDER: z.enum(["console", "smtp"]).default("console"),
   SMTP_URL: optionalString,
   EMAIL_FROM: optionalString,
+
+  /**
+   * Meta (WhatsApp и Instagram). Без ключей каналы работают через симулятор, настоящее подключение скрыто.
+   * App ID и Configuration ID — не секреты (видны в браузере); App Secret — секрет.
+   */
+  META_APP_ID: optionalString,
+  META_APP_SECRET: optionalString,
+  /** Configuration ID из Facebook Login for Business — кнопка «Подключить WhatsApp». */
+  META_WA_CONFIG_ID: optionalString,
+  /** Версия Graph API, например v25.0. */
+  META_GRAPH_VERSION: z
+    .string()
+    .regex(/^v\d+\.\d+$/, "META_GRAPH_VERSION в виде v25.0")
+    .default("v25.0"),
+  /** Строка, которую Meta присылает при проверке адреса вебхука. Задаёте её же в настройках приложения. */
+  META_WEBHOOK_VERIFY_TOKEN: optionalString,
+  /** Instagram API с входом через Instagram: свой App ID и секрет (Instagram → API setup). */
+  INSTAGRAM_APP_ID: optionalString,
+  INSTAGRAM_APP_SECRET: optionalString,
 });
 
 export type Env = z.infer<typeof schema>;

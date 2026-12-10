@@ -28,6 +28,22 @@ export const QUEUES = {
     schedule: { cron: "* * * * *", tz: SCHEDULE_TIME_ZONE },
   }),
 
+  /**
+   * Входящее событие канала (сообщение, эхо, статус) → клиент, диалог, сообщение.
+   * Одна задача на событие; повтор безопасен (см. `src/server/channels/process-inbound.ts`).
+   */
+  "channels.inbound": defineQueue({
+    description: "Обработка входящего события WhatsApp или Instagram",
+    schema: z.object({ workspaceId: z.string().min(1), eventId: z.string().min(1) }),
+    policy: "exclusive",
+    retryLimit: 5,
+    retryDelaySeconds: 5,
+    retryBackoff: true,
+    retryDelayMaxSeconds: 5 * 60,
+    expireInSeconds: 60,
+    deleteAfterSeconds: 3 * 24 * 60 * 60,
+  }),
+
   /** Ночная очистка: истёкшие коды подтверждения и старые приглашения. */
   "maintenance.cleanup": defineQueue({
     description: "Ночная очистка устаревших данных",

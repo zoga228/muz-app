@@ -59,6 +59,13 @@ export type QueueClient<R extends QueueRegistry> = {
   work<N extends keyof R & string>(name: N, handler: QueueHandler<QueueOutput<R, N>>, options?: WorkOptions): Promise<void>;
   /** Включить расписания из реестра и снять те, которых в нём больше нет. Только в воркере. */
   applySchedules(): Promise<void>;
+  /**
+   * Выполнить в этом процессе до `limit` ждущих задач очереди тем же обработчиком, что и воркер.
+   * Нужен там, где воркера нет (сайт на Vercel): вебхук сразу разбирает свои события.
+   * Задачу забирает кто-то один — сайт или воркер; ошибка помечает её неудачной с повтором.
+   * Возвращает число выполненных задач.
+   */
+  drain<N extends keyof R & string>(name: N, handler: QueueHandler<QueueOutput<R, N>>, options?: { limit?: number; timeoutMs?: number }): Promise<number>;
 };
 
 function queueOptions(definition: QueueDefinition) {
@@ -154,6 +161,32 @@ export function createQueueClient<R extends QueueRegistry>(registry: R, getBoss:
           }
         },
       );
+    },
+
+    async drain(name, handler, options = {}) {
+      const definition = definitionOf(name);
+      await ensureQueues();
+      const boss = await getBoss();
+      const jobs = await boss.fetch<unknown>(name, { batchSize: options.limit ?? 10 });
+      let done = 0;
+      for (const job of jobs) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? definition.expireInSeconds * 1000);
+        try {
+          const parsed = definition.schema.safeParse(job.data ?? {});
+          if (!parsed.success) throw new QueueDataError(name, parsed.error);
+          const typed = { id: job.id, name: job.name, data: parsed.data, retryCount: job.retryCount, signal: controller.signal };
+          await handler([typed as QueueJob<QueueOutput<R, typeof name>>]);
+          await boss.complete(name, job.id);
+          done += 1;
+        } catch (error) {
+          console.error(`[queue] ${name}: задача ${job.id} (попытка ${job.retryCount + 1}) завершилась ошибкой:`, error);
+          await boss.fail(name, job.id, { message: error instanceof Error ? error.message : String(error) });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      return done;
     },
 
     async applySchedules() {
