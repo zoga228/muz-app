@@ -1,7 +1,8 @@
 "use client"
 
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
-import { cn } from "cn"
+import { useLocale } from "next-intl"
+import { cn } from "@/lib/utils"
 
 function Progress({
   className,
@@ -9,9 +10,13 @@ function Progress({
   value,
   ...props
 }: ProgressPrimitive.Root.Props) {
+  // Язык задаём явно: иначе сервер и браузер форматируют проценты по-разному («60%» и «60 %»),
+  // и React сообщает о расхождении разметки.
+  const locale = useLocale()
   return (
     <ProgressPrimitive.Root
       value={value}
+      locale={locale}
       data-slot="progress"
       className={cn("flex flex-wrap gap-3", className)}
       {...props}
@@ -28,7 +33,7 @@ function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
   return (
     <ProgressPrimitive.Track
       className={cn(
-        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted",
+        "relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full bg-muted",
         className
       )}
       data-slot="progress-track"
@@ -44,7 +49,7 @@ function ProgressIndicator({
   return (
     <ProgressPrimitive.Indicator
       data-slot="progress-indicator"
-      className={cn("h-full bg-primary transition-all", className)}
+      className={cn("h-full rounded-full bg-primary transition-all", className)}
       {...props}
     />
   )

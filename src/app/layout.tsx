@@ -22,6 +22,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Основа для абсолютных ссылок (Open Graph, canonical). Публичный адрес, не секрет.
+  metadataBase: new URL(process.env.APP_PUBLIC_URL || "http://localhost:3000"),
   title: {
     default: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
     template: `%s · ${BRAND_NAME}`,

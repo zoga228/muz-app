@@ -50,7 +50,7 @@ export function StatusBadge({
       data-slot="status-badge"
       data-tone={tone}
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[0.8125rem] font-medium whitespace-nowrap text-foreground",
+        "inline-flex h-6 w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[0.8125rem] leading-none font-medium whitespace-nowrap text-foreground",
         TONE_SURFACE[tone],
         className,
       )}

@@ -25,7 +25,7 @@ export default defineConfig({
     navigationTimeout: 60_000,
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testIgnore: "**/*.mobile.spec.ts" },
     { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } }, testMatch: "**/*.mobile.spec.ts" },
   ],
   webServer: {
@@ -33,7 +33,8 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: true,
     timeout: 240_000,
-    stdout: "pipe",
+    // Журнал сервера в отчёт тестов не выводим: в нём письма со ссылками, он заглушает результаты.
+    stdout: "ignore",
     stderr: "pipe",
   },
 });

@@ -6,6 +6,8 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const nextConfig: NextConfig = {
   // Папка сборки переопределяется, когда рядом с `npm run dev` нужно запустить вторую копию (автотесты).
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Значок Next.js в углу скрыт: он перекрывал нижние пункты меню кабинета. Ошибки сборки по-прежнему показываются.
+  devIndicators: false,
   // Пакеты, которые работают только на сервере и не должны попадать в сборку страниц.
   serverExternalPackages: ["pg", "pg-boss", "nodemailer"],
   turbopack: {

@@ -1,7 +1,12 @@
 "use client"
 
 import { useEffect, useRef, type ComponentPropsWithoutRef } from "react"
-import { useInView, useMotionValue, useSpring } from "motion/react"
+import {
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -29,14 +34,22 @@ export function NumberTicker({
     stiffness: 100,
   })
   const isInView = useInView(ref, { once: true, margin: "0px" })
+  // «Меньше движения»: число появляется сразу, без прокрутки.
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null
 
     if (isInView) {
-      timer = setTimeout(() => {
-        motionValue.set(direction === "down" ? startValue : value)
-      }, delay * 1000)
+      const target = direction === "down" ? startValue : value
+      if (reduceMotion) {
+        motionValue.jump(target)
+        springValue.jump(target)
+      } else {
+        timer = setTimeout(() => {
+          motionValue.set(target)
+        }, delay * 1000)
+      }
     }
 
     return () => {
@@ -44,13 +57,22 @@ export function NumberTicker({
         clearTimeout(timer)
       }
     }
-  }, [motionValue, isInView, delay, value, direction, startValue])
+  }, [
+    motionValue,
+    springValue,
+    reduceMotion,
+    isInView,
+    delay,
+    value,
+    direction,
+    startValue,
+  ])
 
   useEffect(
     () =>
       springValue.on("change", (latest) => {
         if (ref.current) {
-          ref.current.textContent = Intl.NumberFormat("en-US", {
+          ref.current.textContent = Intl.NumberFormat("ru-RU", {
             minimumFractionDigits: decimalPlaces,
             maximumFractionDigits: decimalPlaces,
           }).format(Number(latest.toFixed(decimalPlaces)))
@@ -63,7 +85,7 @@ export function NumberTicker({
     <span
       ref={ref}
       className={cn(
-        "inline-block tracking-wider text-black tabular-nums dark:text-white",
+        "inline-block text-foreground tabular-nums",
         className
       )}
       {...props}

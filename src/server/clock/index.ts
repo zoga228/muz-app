@@ -12,7 +12,11 @@ export function now(): Date {
 /** Только для тестов: зафиксировать время или вернуть настоящее (`undefined`). */
 export function setClockForTests(value: Date | (() => Date) | undefined): void {
   if (value === undefined) override = undefined;
-  else if (value instanceof Date) override = () => new Date(value.getTime());
+  else if (value instanceof Date) {
+    // Снимок: дальнейшие изменения переданного объекта не сдвигают «тестовое сейчас».
+    const fixed = value.getTime();
+    override = () => new Date(fixed);
+  }
   else override = value;
 }
 

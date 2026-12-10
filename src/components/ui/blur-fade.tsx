@@ -5,6 +5,7 @@ import {
   AnimatePresence,
   motion,
   useInView,
+  useReducedMotion,
   type MotionProps,
   type UseInViewOptions,
   type Variants,
@@ -47,6 +48,12 @@ export function BlurFade({
   const ref = useRef(null)
   const inViewResult = useInView(ref, { once: true, margin: inViewMargin })
   const isInView = !inView || inViewResult
+  // «Меньше движения»: остаётся только смена прозрачности — без сдвига и размытия.
+  const reduceMotion = useReducedMotion()
+  const fadeOnlyVariants: Variants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1 },
+  }
   const defaultVariants: Variants = {
     hidden: {
       [direction === "left" || direction === "right" ? "x" : "y"]:
@@ -60,7 +67,9 @@ export function BlurFade({
       filter: `blur(0px)`,
     },
   }
-  const combinedVariants = variant ?? defaultVariants
+  const combinedVariants = reduceMotion
+    ? fadeOnlyVariants
+    : (variant ?? defaultVariants)
 
   const hiddenFilter = getFilter(combinedVariants.hidden)
   const visibleFilter = getFilter(combinedVariants.visible)

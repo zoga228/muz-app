@@ -863,7 +863,7 @@ function KanbanColumn(props: KanbanColumnProps) {
         ref: composedRef,
         style: composedStyle,
         className: cn(
-          "flex size-full flex-col gap-1.5 rounded-lg border bg-muted p-2.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:bg-card",
+          "flex size-full flex-col gap-2 rounded-card bg-muted p-2.5 outline-none focus-visible:focus-ring aria-disabled:pointer-events-none aria-disabled:opacity-50",
           {
             "touch-none select-none": asHandle,
             "cursor-default": context.flatCursor,
@@ -938,7 +938,7 @@ function KanbanColumnHandle(props: KanbanColumnHandleProps) {
         ref: composedRef,
         disabled: isDisabled,
         className: cn(
-          "select-none disabled:pointer-events-none disabled:opacity-50",
+          "rounded-md outline-none select-none focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50",
           context.flatCursor
             ? "cursor-default"
             : "cursor-grab data-dragging:cursor-grabbing",
@@ -1064,7 +1064,7 @@ function KanbanItem(props: KanbanItemProps) {
         ref: composedRef,
         style: composedStyle,
         className: cn(
-          "focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-hidden",
+          "outline-none focus-visible:focus-ring",
           {
             "touch-none select-none": asHandle,
             "cursor-default": context.flatCursor,
@@ -1130,7 +1130,7 @@ function KanbanItemHandle(props: KanbanItemHandleProps) {
         ref: composedRef,
         disabled: isDisabled,
         className: cn(
-          "select-none disabled:pointer-events-none disabled:opacity-50",
+          "rounded-md outline-none select-none focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50",
           context.flatCursor
             ? "cursor-default"
             : "cursor-grab data-dragging:cursor-grabbing",
@@ -1193,7 +1193,7 @@ function KanbanOverlay(props: KanbanOverlayProps) {
     <DragOverlay
       dropAnimation={dropAnimation}
       modifiers={context.modifiers}
-      className={cn(!context.flatCursor && "cursor-grabbing")}
+      className={cn("*:shadow-float", !context.flatCursor && "cursor-grabbing")}
       {...overlayProps}
     >
       <KanbanOverlayContext.Provider value={true}>

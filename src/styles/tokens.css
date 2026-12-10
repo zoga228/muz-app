@@ -1,0 +1,174 @@
+/*
+ * Дизайн-токены: ВСЕ цвета проекта живут в этом файле (DESIGN.md, раздел 3).
+ * В компонентах — только семантические классы (bg-primary, text-muted-foreground, border-border).
+ * Сырые цвета вне этого файла ловит `npm run lint:tokens`.
+ *
+ * КАК СМЕНИТЬ БРЕНД
+ * 1. Поменяйте три числа в начале блока :root — оттенок, насыщенность и светлоту core-цвета.
+ *    Остальные токены обеих тем выводятся из них через calc().
+ * 2. Впишите те же три числа в значок вкладки src/app/icon.svg (он не умеет читать переменные).
+ * 3. Запустите `npx vitest run tests/unit/tokens.test.ts`. Тест проверит контраст и охват sRGB
+ *    и подскажет, какое число уменьшить, если сочетание не существует на экране.
+ *
+ * Готовый пример — зелёный бренд (проходит тест):
+ *   --brand-h: 155;  --brand-c: 0.12;  --brand-l: 0.52;
+ * Светлый бренд (жёлтый; текст на главной кнопке сам станет тёмным):
+ *   --brand-h: 95;   --brand-c: 0.16;  --brand-l: 0.86;
+ *
+ * Что стоит знать:
+ * - Светлота бренда 0.55–0.60 — «мёртвая зона»: ни белый, ни тёмный текст на кнопке не даёт
+ *   контраст 4.5:1 для всех оттенков. Держите --brand-l не выше 0.54 или не ниже 0.61.
+ * - Если оттенок бренда ближе 30° к зелёному (155), янтарному (75) или красному (25), оттенок
+ *   этого статуса сам отодвигается от бренда. Статус в любом случае — иконка + слово.
+ */
+
+:root {
+  /* ---------- Бренд: три числа ---------- */
+  --brand-h: 285; /* оттенок, 0–360: 285 — фиолетовый */
+  --brand-c: 0.22; /* насыщенность */
+  --brand-l: 0.52; /* светлота core-цвета в светлой теме */
+
+  --radius: 0.75rem;
+
+  /* ---------- Поверхности и текст ---------- */
+  --background: oklch(0.975 0.004 var(--brand-h));
+  --foreground: oklch(0.2 0.012 var(--brand-h));
+  --card: oklch(1 0 0);
+  --muted: oklch(0.955 0.006 var(--brand-h));
+  --muted-foreground: oklch(0.5 0.012 var(--brand-h));
+  --border: oklch(0.915 0.006 var(--brand-h));
+  /* Рамка полей темнее разделительной линии: контраст с фоном не ниже 3:1. */
+  --input: oklch(0.62 0.012 var(--brand-h));
+
+  /* ---------- Core-цвет ---------- */
+  --primary: oklch(var(--brand-l) var(--brand-c) var(--brand-h));
+  /* Порог 0.575: бренд темнее — текст почти белый, светлее — тёмный. Порог подобран тестом контраста. */
+  --primary-foreground: oklch(
+    clamp(0.16, (0.575 - var(--brand-l)) * 1000, 0.99) clamp(0, (var(--brand-l) - 0.575) * 1000, 0.02)
+      var(--brand-h)
+  );
+  --accent: oklch(0.945 calc(var(--brand-c) * 0.11) var(--brand-h));
+  --accent-foreground: oklch(0.4 calc(var(--brand-c) * 0.5) var(--brand-h));
+  /* Кольцо фокуса непрозрачное: у светлого бренда оно темнее самого бренда, иначе не видно на фоне. */
+  --ring: oklch(
+    min(var(--brand-l), 0.6) calc(var(--brand-c) * min(1, 0.6 / var(--brand-l))) var(--brand-h)
+  );
+
+  /* ---------- Инверсный тон: тёмные плитки, вторичная тёмная кнопка ---------- */
+  --inverse: oklch(0.22 calc(var(--brand-c) * 0.14) var(--brand-h));
+  --inverse-foreground: oklch(0.98 0.004 var(--brand-h));
+
+  /* ---------- Статусы ---------- */
+  /* gap — на сколько градусов бренд выше оттенка статуса; shift — 1, если ближе 30°, иначе 0. */
+  --success-gap: calc(var(--brand-h) - 155);
+  --success-shift: clamp(0, (30 - max(var(--success-gap), -1 * var(--success-gap))) * 1000, 1);
+  --success-h: calc(155 + var(--success-shift) * 40 * clamp(-1, (0.5 - var(--success-gap)) * 1000, 1));
+  --success-c: calc(0.125 - var(--success-shift) * 0.04);
+
+  --warning-gap: calc(var(--brand-h) - 75);
+  --warning-shift: clamp(0, (30 - max(var(--warning-gap), -1 * var(--warning-gap))) * 1000, 1);
+  --warning-h: calc(75 + var(--warning-shift) * 25 * clamp(-1, (0.5 - var(--warning-gap)) * 1000, 1));
+  --warning-c: calc(0.13 - var(--warning-shift) * 0.03);
+
+  /* Красный лежит у стыка 0°/360°, поэтому разница считается по кругу (бренд 350 = «−10»). */
+  --destructive-gap: calc(var(--brand-h) - 25 - 360 * clamp(0, (var(--brand-h) - 205) * 1000, 1));
+  --destructive-shift: clamp(0, (30 - max(var(--destructive-gap), -1 * var(--destructive-gap))) * 1000, 1);
+  --destructive-h: calc(
+    25 + var(--destructive-shift) * 25 * clamp(-1, (0.5 - var(--destructive-gap)) * 1000, 1)
+  );
+  --destructive-c: calc(0.2 - var(--destructive-shift) * 0.06);
+
+  --success: oklch(0.53 var(--success-c) var(--success-h));
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.64 var(--warning-c) var(--warning-h));
+  --warning-foreground: oklch(0.2 0.03 var(--warning-h));
+  --destructive: oklch(0.55 var(--destructive-c) var(--destructive-h));
+  --destructive-foreground: oklch(0.99 0 0);
+
+  /* ---------- Графики: ступени светлоты core-цвета, второй ряд нейтральный ---------- */
+  --chart-2: oklch(0.7 0.012 var(--brand-h));
+  --chart-3: oklch(0.72 calc(var(--brand-c) * 0.55) var(--brand-h));
+  --chart-4: oklch(0.36 calc(var(--brand-c) * 0.45) var(--brand-h));
+  --chart-5: oklch(0.86 calc(var(--brand-c) * 0.3) var(--brand-h));
+
+  /* ---------- Первый экран лендинга: насыщенная панель core-цвета, одна для обеих тем ---------- */
+  /* Насыщенность панели ниже у светлых брендов: тёмный жёлтый или лайм иначе не существуют на экране. */
+  --hero-c: calc(var(--brand-c) * clamp(0.4, (0.95 - var(--brand-l)) * 2.3, 1));
+  /* Глубокий тон бренда и второй, светлее и сдвинутый к синему: из них собран градиент панели.
+     Множители подобраны так, чтобы цвета существовали на экране и для зелёного, и для жёлтого бренда. */
+  --hero: oklch(0.36 calc(var(--hero-c) * 0.74) var(--brand-h));
+  --hero-2: oklch(0.46 calc(var(--hero-c) * 1.1) calc(var(--brand-h) - 20));
+  --hero-foreground: oklch(0.985 0.006 var(--brand-h));
+  --hero-muted: oklch(0.87 calc(var(--hero-c) * 0.28) var(--brand-h));
+  /* «Чернила» ASCII-рисунка: светлые знаки — блики мрамора, приглушённые — тени. */
+  --hero-ink: oklch(0.92 calc(var(--hero-c) * 0.15) calc(var(--brand-h) - 18));
+  --hero-ink-dim: oklch(0.66 calc(var(--hero-c) * 0.8) calc(var(--brand-h) - 32));
+
+  /* ---------- Парящие слои ---------- */
+  /* Затемнение страницы под диалогом и выезжающей панелью. */
+  --overlay: oklch(0.2 0.02 var(--brand-h) / 0.32);
+  /* Единственная тень проекта: только у того, что парит над страницей. */
+  --shadow-float:
+    0 24px 56px -20px oklch(0.2 0.03 var(--brand-h) / 0.18), 0 4px 12px -4px oklch(0.2 0.03 var(--brand-h) / 0.08);
+}
+
+.dark {
+  --background: oklch(0.155 0.01 var(--brand-h));
+  --foreground: oklch(0.96 0.004 var(--brand-h));
+  --card: oklch(0.195 0.012 var(--brand-h));
+  --muted: oklch(0.235 0.012 var(--brand-h));
+  --muted-foreground: oklch(0.72 0.01 var(--brand-h));
+  --border: oklch(0.29 0.012 var(--brand-h));
+  --input: oklch(0.52 0.012 var(--brand-h));
+
+  --primary: oklch(0.68 calc(var(--brand-c) * 0.8) var(--brand-h));
+  --primary-foreground: oklch(0.16 0.02 var(--brand-h));
+  --accent: oklch(0.27 calc(var(--brand-c) * 0.23) var(--brand-h));
+  --accent-foreground: oklch(0.84 calc(var(--brand-c) * 0.3) var(--brand-h));
+  --ring: oklch(0.68 calc(var(--brand-c) * 0.8) var(--brand-h));
+
+  --inverse: oklch(0.93 0.01 var(--brand-h));
+  --inverse-foreground: oklch(0.18 0.012 var(--brand-h));
+
+  --success-c: calc(0.14 - var(--success-shift) * 0.04);
+  --warning-c: calc(0.14 - var(--warning-shift) * 0.03);
+  --destructive-c: calc(0.17 - var(--destructive-shift) * 0.05);
+
+  --success: oklch(0.74 var(--success-c) var(--success-h));
+  --success-foreground: oklch(0.16 0.02 var(--success-h));
+  --warning: oklch(0.8 var(--warning-c) var(--warning-h));
+  --warning-foreground: oklch(0.16 0.02 var(--warning-h));
+  --destructive: oklch(0.7 var(--destructive-c) var(--destructive-h));
+  --destructive-foreground: oklch(0.16 0.02 var(--destructive-h));
+
+  --chart-2: oklch(0.8 0.012 var(--brand-h));
+  --chart-3: oklch(0.84 calc(var(--brand-c) * 0.3) var(--brand-h));
+  --chart-4: oklch(0.5 calc(var(--brand-c) * 0.55) var(--brand-h));
+  --chart-5: oklch(0.38 calc(var(--brand-c) * 0.4) var(--brand-h));
+
+  --overlay: oklch(0.08 0.01 var(--brand-h) / 0.62);
+  --shadow-float: 0 24px 56px -20px oklch(0 0 0 / 0.6), 0 4px 12px -4px oklch(0 0 0 / 0.4);
+}
+
+/*
+ * Токены-ссылки: выводятся из токенов выше. Объявлены для обеих тем отдельным правилом, чтобы
+ * класс .dark работал и на вложенном блоке (тёмная секция на светлой странице), а не только на <html>.
+ */
+:root,
+.dark {
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --chart-1: var(--primary);
+
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}

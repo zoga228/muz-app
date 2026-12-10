@@ -32,6 +32,9 @@ export const ROUTES = {
   settingsTeam: "/settings/team",
   settingsWorkspace: "/settings/workspace",
   settingsApi: "/settings/api",
+
+  /** Письма почты-заглушки. Существует только в разработке. */
+  devOutbox: "/dev/outbox",
 } as const;
 
 /** Разделы кабинета: всё, что начинается с этих путей, требует входа. */

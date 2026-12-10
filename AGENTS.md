@@ -36,14 +36,20 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Время — только через `now()` из `src/server/clock`; в базе UTC.
 - Любой адрес, полученный от пользователя, загружается только через `safeFetch` (`src/server/net/safe-fetch.ts`).
 - Учёт использования — `recordUsage` / `hasCapacity` из `src/server/usage`; лимиты — в `src/config/plans.ts`.
+- Секреты каналов и интеграций перед записью в базу — `encryptSecret(value, context)` / `encryptJson`, при чтении — `decryptSecret` / `decryptJson` из `src/server/crypto/secrets.ts`. `context` привязывает шифртекст к месту хранения (например, `channel:<id>`).
+- Фоновая работа — только через очередь: очередь описывается в `src/server/queue/queues.ts` (имя + zod-схема данных), задача ставится `enqueue(...)`, обработчик лежит в `src/worker/handlers`. Проверки «пора ли» (дожимы, сводки, напоминания) — `registerDueCheck(...)`: они вызываются раз в минуту. Обработчик должен переживать повторный запуск той же задачи.
+- Страница кабинета, закрытая правом роли, начинается с `requirePagePermission(...)` из `src/components/app-shell/page-guard.ts`: без права отвечает «не найдено».
+- Переменные окружения — через `env()` из `src/config/env.ts`; новая переменная добавляется в схему и в `.env.example`. `env()` нельзя вызывать при отрисовке статических страниц: на сборке базы и секретов нет.
 
 **Интерфейс**
 - Тексты — только через next-intl: `messages/ru/<раздел>.json`, `useTranslations("<раздел>")` в клиентских компонентах, `getTranslations("<раздел>")` в серверных. Строк на русском в JSX быть не должно.
 - Адреса страниц — из `src/config/routes.ts` (`ROUTES`).
+- Затемнение под окном — `bg-overlay`; кольцо фокуса — класс `focus-ring`; типографика — `text-display`, `text-h1`…`text-h3`, `text-lead`, `text-body`, `text-small`; радиусы карточек — `rounded-card`, `rounded-hero`. Классы склеиваются через `cn` из `src/lib/utils.ts` — она знает эти имена.
 - Компоненты — из `src/components/ui` (shadcn/ui на Base UI: у триггеров проп `render`, а не `asChild`). Иконки — `lucide-react`.
 - Next.js 16: `proxy.ts` вместо `middleware.ts`; `cookies()`, `headers()`, `params`, `searchParams` — асинхронные. Перед тем как писать код на незнакомом API, читайте `node_modules/next/dist/docs/`.
 
 **Команды**
 - `npm run dev` — всё сразу (встроенный PostgreSQL, миграции, сайт, воркер). `npm run db` — только база.
-- `npm run typecheck`, `npm run lint`, `npm run lint:tokens`, `npm test`, `npm run test:e2e`.
+- `npm run typecheck`, `npm run lint`, `npm run lint:tokens`, `npm test`, `npm run test:e2e` (сам поднимает отдельный сервер на порту 3100 с базой `muz_e2e`), `npm run build`.
+- Снимок экрана: `npx tsx scripts/shot.ts <путь> <файл.png> [--dark] [--mobile] [--auth=owner|manager|user]` при запущенном `npm run dev`.
 - Версии закреплены: TypeScript 5.9, Prisma 7.10 (не 8), embedded-postgres 18.x. Не обновлять без причины.

@@ -12,7 +12,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-/** Переключатель темы: светлая, тёмная, как в системе. */
+const THEMES = [
+  { value: "light", icon: SunIcon },
+  { value: "dark", icon: MoonIcon },
+  { value: "system", icon: MonitorIcon },
+] as const;
+
+/**
+ * Переключатель темы: светлая, тёмная, как в системе.
+ * Значок на кнопке выбирается стилями (`dark:`), а не состоянием: так он верен уже в разметке с сервера
+ * и не мигает при загрузке. Выбранный пункт отмечен галочкой, а не цветом.
+ */
 export function ThemeToggle({ className }: { className?: string }) {
   const t = useTranslations("common.theme");
   const { theme, setTheme } = useTheme();
@@ -21,26 +31,20 @@ export function ThemeToggle({ className }: { className?: string }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="icon" className={className} aria-label={t("label")}>
+          <Button variant="ghost" size="icon" className={className} aria-label={t("label")} title={t("label")}>
             <SunIcon className="dark:hidden" />
             <MoonIcon className="hidden dark:block" />
           </Button>
         }
       />
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-auto min-w-44">
         <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={(value) => setTheme(String(value))}>
-          <DropdownMenuRadioItem value="light">
-            <SunIcon />
-            {t("light")}
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="dark">
-            <MoonIcon />
-            {t("dark")}
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="system">
-            <MonitorIcon />
-            {t("system")}
-          </DropdownMenuRadioItem>
+          {THEMES.map(({ value, icon: Icon }) => (
+            <DropdownMenuRadioItem key={value} value={value} className="whitespace-nowrap">
+              <Icon className="text-muted-foreground" />
+              {t(value)}
+            </DropdownMenuRadioItem>
+          ))}
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -8,8 +8,9 @@ import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { BRAND_NAME } from "@/config/brand";
 import { env } from "@/config/env";
+import { ROUTES } from "@/config/routes";
 import { prisma } from "@/server/db";
-import { sendMagicLinkEmail, sendResetPasswordEmail, sendVerificationEmail } from "./emails";
+import { sendExistingAccountEmail, sendMagicLinkEmail, sendResetPasswordEmail, sendVerificationEmail } from "./emails";
 
 export const MIN_PASSWORD_LENGTH = 8;
 /** Ссылка для входа живёт 15 минут. */
@@ -35,6 +36,14 @@ function createAuth() {
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
         await sendResetPasswordEmail(user.email, url);
+      },
+      // Экран регистрации не говорит, занят ли адрес; настоящий владелец узнаёт об этом из письма.
+      onExistingUserSignUp: async ({ user }) => {
+        await sendExistingAccountEmail(
+          user.email,
+          new URL(ROUTES.login, config.APP_PUBLIC_URL).toString(),
+          new URL(ROUTES.forgotPassword, config.APP_PUBLIC_URL).toString(),
+        );
       },
     },
     emailVerification: {

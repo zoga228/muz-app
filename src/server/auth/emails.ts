@@ -30,6 +30,16 @@ export async function sendVerificationEmail(to: string, url: string): Promise<vo
   });
 }
 
+/** Регистрация на уже занятый адрес: владельцу аккаунта уходит подсказка, экран при этом ничего не раскрывает. */
+export async function sendExistingAccountEmail(to: string, loginUrl: string, resetUrl: string): Promise<void> {
+  const t = translator();
+  await sendEmail({
+    to,
+    subject: t("existingAccount.subject", { brand: BRAND_NAME }),
+    text: t("existingAccount.text", { brand: BRAND_NAME, loginUrl, resetUrl }),
+  });
+}
+
 export async function sendResetPasswordEmail(to: string, url: string): Promise<void> {
   const t = translator();
   await sendEmail({

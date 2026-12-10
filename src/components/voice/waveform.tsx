@@ -74,7 +74,7 @@ export const Waveform = ({
       const computedBarColor =
         barColor ||
         getComputedStyle(canvas).getPropertyValue("--foreground") ||
-        "#000"
+        getComputedStyle(canvas).color
 
       const barCount = Math.floor(rect.width / (barWidth + barGap))
       const centerY = rect.height / 2
@@ -257,7 +257,7 @@ export const ScrollingWaveform = ({
       const computedBarColor =
         barColor ||
         getComputedStyle(canvas).getPropertyValue("--foreground") ||
-        "#000"
+        getComputedStyle(canvas).color
 
       const step = barWidth + barGap
       for (let i = 0; i < barsRef.current.length; i++) {
@@ -493,7 +493,7 @@ export const AudioScrubber = ({
 
       {showHandle && (
         <div
-          className="border-background bg-primary pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 shadow-lg transition-transform hover:scale-110"
+          className="border-background bg-primary pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-transform hover:scale-110"
           style={{ left: `${localProgress * 100}%` }}
         />
       )}
@@ -1097,7 +1097,7 @@ export const LiveMicrophoneWaveform = ({
       const computedBarColor =
         barColor ||
         getComputedStyle(canvas).getPropertyValue("--foreground") ||
-        "#000"
+        getComputedStyle(canvas).color
 
       const step = barWidth + barGap
       const barCount = Math.floor(rect.width / step)
@@ -1500,7 +1500,7 @@ export const RecordingWaveform = ({
       const computedBarColor =
         barColor ||
         getComputedStyle(canvas).getPropertyValue("--foreground") ||
-        "#000"
+        getComputedStyle(canvas).color
 
       const dataToRender = recording ? recordingDataRef.current : recordedData
 

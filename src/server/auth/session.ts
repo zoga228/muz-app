@@ -42,7 +42,10 @@ export type WorkspaceContext = {
 };
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
-  const session = await getAuth().api.getSession({ headers: await headers() });
+  // Заголовки читаем первыми: при сборке этот вызов помечает страницу как динамическую,
+  // и до настроек окружения (которых на сборке может не быть) дело не доходит.
+  const requestHeaders = await headers();
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
   if (!session?.user) return null;
   return { id: session.user.id, email: session.user.email, name: session.user.name };
 });

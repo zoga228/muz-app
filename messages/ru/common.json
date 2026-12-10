@@ -33,5 +33,13 @@
     "pricePending": "[₸]",
     "pricePendingHint": "цена уточняется",
     "perMonth": "в месяц"
+  },
+  "a11y": {
+    "toggleSidebar": "Свернуть или развернуть меню",
+    "mobileMenuTitle": "Меню разделов",
+    "mobileMenuDescription": "Разделы кабинета",
+    "more": "Ещё",
+    "breadcrumb": "Путь к странице",
+    "notifications": "Уведомления"
   }
 }
