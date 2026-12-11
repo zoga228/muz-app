@@ -19,6 +19,8 @@ const schema = z.object({
 
   /** Строка подключения к PostgreSQL. Локально её подставляет `npm run dev` (встроенная база). */
   DATABASE_URL: z.string().min(1, "DATABASE_URL не задан"),
+  /** Прямое подключение без пула соединений (Neon). Его берут миграции и очередь задач; без него — DATABASE_URL. */
+  DATABASE_URL_UNPOOLED: optionalString,
 
   /** Секрет подписи сессий, не короче 32 символов. */
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET должен быть не короче 32 символов"),

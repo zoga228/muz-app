@@ -30,7 +30,8 @@ export function startQueue(options: { role?: QueueRole } = {}): Promise<PgBoss> 
     return existing.ready;
   }
 
-  const connectionString = process.env.DATABASE_URL;
+  // Очереди — прямое подключение, если оно задано отдельно (у Neon DATABASE_URL идёт через пул соединений).
+  const connectionString = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (!connectionString) {
     return Promise.reject(new Error("DATABASE_URL не задан. Запустите проект через `npm run dev` или заполните .env."));
   }

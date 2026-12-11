@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "tsx scripts/dev.ts",
     "build": "prisma generate && next build",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "start": "next start",
     "lint": "eslint",
     "dev:lan": "tsx scripts/dev.ts --lan",
