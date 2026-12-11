@@ -1,0 +1,15 @@
+# Что не загружать на Vercel при `vercel deploy` из рабочей папки.
+# Секреты, локальная база и служебные папки остаются только на этом компьютере.
+.env*
+!.env.example
+.data/
+.next/
+.next-*/
+node_modules/
+src/generated/
+shots/
+test-results/
+playwright-report/
+coverage/
+*.pem
+*.tsbuildinfo

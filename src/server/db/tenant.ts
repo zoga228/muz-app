@@ -17,7 +17,18 @@ import { prisma } from "./index";
  * Модели, у которых есть поле `workspaceId`. Тест `tests/unit/tenant-models.test.ts`
  * сверяет этот список со схемой: новая модель с `workspaceId` обязана попасть сюда.
  */
-export const TENANT_MODELS = ["Membership", "Invitation", "UsageCounter", "AuditLog"] as const;
+export const TENANT_MODELS = [
+  "Membership",
+  "Invitation",
+  "UsageCounter",
+  "AuditLog",
+  "Channel",
+  "WebhookEvent",
+  "Contact",
+  "ContactIdentity",
+  "Conversation",
+  "Message",
+] as const;
 
 const TENANT_MODEL_SET: ReadonlySet<string> = new Set(TENANT_MODELS);
 

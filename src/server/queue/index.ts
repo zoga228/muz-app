@@ -15,6 +15,7 @@ export const ensureQueues = client.ensureQueues;
 export const enqueue = client.enqueue;
 export const work = client.work;
 export const applySchedules = client.applySchedules;
+export const drain = client.drain;
 
 export { queueRole, startQueue, stopQueue, QUEUE_SCHEMA, type QueueRole } from "./boss";
 export { createQueueClient, QueueDataError, type EnqueueOptions, type QueueClient, type QueueHandler, type WorkOptions } from "./client";

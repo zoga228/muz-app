@@ -4,6 +4,7 @@
  */
 import type { z } from "zod";
 import type { AppQueues, QueueHandler, QueueName, WorkOptions } from "@/server/queue";
+import { handleChannelsInbound } from "./channels-inbound";
 import { handleDueScan } from "./due-scan";
 import { handleMaintenanceCleanup } from "./maintenance-cleanup";
 
@@ -14,5 +15,6 @@ type HandlerEntry<N extends QueueName> = {
 
 export const HANDLERS: { [N in QueueName]: HandlerEntry<N> } = {
   "system.due-scan": { handler: handleDueScan },
+  "channels.inbound": { handler: handleChannelsInbound, options: { concurrency: 4, pollingIntervalSeconds: 1 } },
   "maintenance.cleanup": { handler: handleMaintenanceCleanup },
 };

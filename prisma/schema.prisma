@@ -96,6 +96,12 @@ model Workspace {
   invitations   Invitation[]
   usageCounters UsageCounter[]
   auditLogs     AuditLog[]
+  channels      Channel[]
+  webhookEvents WebhookEvent[]
+  contacts      Contact[]
+  identities    ContactIdentity[]
+  conversations Conversation[]
+  messages      Message[]
 }
 
 model Membership {
@@ -157,4 +163,171 @@ model AuditLog {
   createdAt   DateTime  @default(now())
 
   @@index([workspaceId, createdAt])
+}
+
+// ───────────────────────── Каналы и переписка ─────────────────────────
+
+enum ChannelType {
+  WHATSAPP
+  INSTAGRAM
+}
+
+/// Настоящий канал (Meta) или симулятор: события, подписанные секретом симулятора, попадают только в симуляторы.
+enum ChannelImpl {
+  REAL
+  MOCK
+}
+
+enum ChannelStatus {
+  ACTIVE
+  ERROR
+  DISCONNECTED
+}
+
+model Channel {
+  id          String        @id @default(cuid())
+  workspaceId String
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  type        ChannelType
+  impl        ChannelImpl
+  status      ChannelStatus @default(ACTIVE)
+  /// Что видит владелец: номер WhatsApp или @имя в Instagram.
+  name        String
+  /// Внешний id: phone_number_id у WhatsApp, id профессионального аккаунта у Instagram.
+  externalId  String
+  /// Несекретные данные подключения (id бизнес-аккаунта WhatsApp, имя профиля).
+  details     Json?
+  /// Токены и PIN — только зашифрованными (`encryptJson`, контекст `channel:<id>`).
+  secrets     String?
+  /// Последняя ошибка подключения или отправки — для владельца, без секретов.
+  lastError   String?
+  connectedAt DateTime      @default(now())
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  webhookEvents WebhookEvent[]
+  identities    ContactIdentity[]
+  conversations Conversation[]
+  messages      Message[]
+
+  /// Один и тот же номер или аккаунт нельзя подключить в двух воркспейсах (для отключённых id освобождается).
+  @@unique([type, impl, externalId])
+  @@index([workspaceId])
+}
+
+/// Один входящий элемент вебхука (сообщение, эхо, статус). Уникальный ключ отсекает повторы от Meta.
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  channelId   String
+  channel     Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  /// message | echo | status
+  kind        String
+  externalId  String
+  /// Разобранный элемент в нашем формате (не весь пакет Meta).
+  payload     Json
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  error       String?
+
+  @@unique([channelId, kind, externalId])
+  @@index([workspaceId, receivedAt])
+}
+
+model Contact {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name        String?
+  /// Подтверждённый номер (из WhatsApp). Номер, написанный в чате, сюда не попадает.
+  phone       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  identities    ContactIdentity[]
+  conversations Conversation[]
+
+  @@index([workspaceId])
+}
+
+/// Клиент в конкретном канале: wa_id в WhatsApp, id отправителя в Instagram.
+model ContactIdentity {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  contactId      String
+  contact        Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  channelId      String
+  channel        Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  externalUserId String
+  displayName    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([channelId, externalUserId])
+  @@index([workspaceId])
+}
+
+model Conversation {
+  id                 String    @id @default(cuid())
+  workspaceId        String
+  workspace          Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  channelId          String
+  channel            Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  contactId          String
+  contact            Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  /// Время последнего сообщения клиента: от него считается окно 24 часа.
+  lastInboundAt      DateTime?
+  lastMessageAt      DateTime
+  lastMessagePreview String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  messages Message[]
+
+  @@unique([channelId, contactId])
+  @@index([workspaceId, lastMessageAt])
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+/// Кто написал: клиент, агент, оператор из кабинета или человек из приложения WhatsApp Business / Instagram.
+enum MessageAuthor {
+  CLIENT
+  AGENT
+  OPERATOR
+  OUTSIDE
+}
+
+enum MessageKind {
+  TEXT
+  MEDIA
+  OTHER
+}
+
+model Message {
+  id             String           @id @default(cuid())
+  workspaceId    String
+  workspace      Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  channelId      String
+  channel        Channel          @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  direction      MessageDirection
+  author         MessageAuthor
+  kind           MessageKind
+  text           String?
+  /// Вид вложения или неподдержанного сообщения (image, audio, sticker…).
+  mediaType      String?
+  externalId     String
+  sentAt         DateTime
+  createdAt      DateTime         @default(now())
+
+  @@unique([channelId, externalId])
+  @@index([conversationId, sentAt])
+  @@index([workspaceId])
 }
