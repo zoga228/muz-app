@@ -7,6 +7,7 @@ import {
   MessagesSquareIcon,
   PlugIcon,
   RocketIcon,
+  RouteIcon,
   SparklesIcon,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -14,6 +15,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { PhoneHeader, TypingDots } from "./phone";
 import { PhoneStory } from "./phone-story";
 import { CenteredHeading, cx, markAccent, Section } from "./primitives";
+import { RollingNumber } from "./rolling-number";
 import { CHANNELS, SECTION_IDS } from "./sections";
 
 /** Элемент экрана появляется, когда его шаг становится активным; задержка — порядок появления. */
@@ -104,7 +106,7 @@ export async function HowItWorks() {
           <Row
             style={delay(200)}
             label={t("mock.kbHours")}
-            value={<span className="font-medium tabular-nums">{t("mock.kbHoursValue")}</span>}
+            value={<RollingNumber className="font-medium" value={t("mock.kbHoursValue")} />}
           />
           <p
             className={cx(IN, "self-end rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm text-primary-foreground")}
@@ -117,8 +119,8 @@ export async function HowItWorks() {
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="text-foreground">{t("mock.kbService")}</span>
               <span className="flex items-baseline gap-2 tabular-nums">
-                <s className="text-muted-foreground">{t("mock.kbOldPrice")}</s>
-                <span className="font-semibold text-foreground">{t("mock.kbPrice")}</span>
+                <s className="text-muted-foreground"><RollingNumber value={t("mock.kbOldPrice")} /></s>
+                <RollingNumber className="font-semibold text-foreground" value={t("mock.kbPrice")} />
               </span>
             </div>
             <span className="inline-flex h-9 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
@@ -211,11 +213,11 @@ export async function HowItWorks() {
   }));
 
   return (
-    <Section id={SECTION_IDS.how} labelledBy="how-title" spacing="tightBottom">
+    <Section id={SECTION_IDS.how} labelledBy="how-title" className="border-y border-border bg-card">
       <CenteredHeading
         id="how-title"
         eyebrow={t("eyebrow")}
-        eyebrowIcon={RocketIcon}
+        eyebrowIcon={RouteIcon}
         title={t.rich("title", { mark: markAccent })}
         lead={t("lead")}
       />

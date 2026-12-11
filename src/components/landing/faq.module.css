@@ -1,0 +1,26 @@
+.section {
+  --faq-transition-height: clamp(7rem, 12vw, 11rem);
+  position: relative;
+  isolation: isolate;
+  padding-bottom: calc(var(--faq-transition-height) + 1.5rem);
+}
+
+.transition {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: var(--faq-transition-height);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--hero) 16%, transparent) 24%,
+    color-mix(in srgb, var(--hero) 62%, transparent) 55%,
+    color-mix(in srgb, var(--hero) 91%, transparent) 80%,
+    var(--hero)
+  );
+}
+
+.darkEdge {
+  position: absolute;
+  inset: 43% 0 0;
+}

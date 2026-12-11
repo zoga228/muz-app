@@ -13,7 +13,9 @@ import {
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { Bubble, CenteredHeading, cx, FeatureCard, IconDisc, markAccent, MiniCard, Section } from "./primitives";
+import { Bubble, cx, FeatureCard, IconDisc, markAccent, MiniCard, Section, SplitHeading } from "./primitives";
+import { RollingNumber } from "./rolling-number";
+import { RingingBell } from "./ringing-bell";
 import { SECTION_IDS } from "./sections";
 import { StudioObject } from "./studio-object";
 
@@ -40,14 +42,14 @@ export async function Features() {
 
   return (
     <Section id={SECTION_IDS.features} labelledBy="features-title">
-      <CenteredHeading
+      <SplitHeading
         id="features-title"
         eyebrow={t("eyebrow")}
         eyebrowIcon={LayersIcon}
         title={t.rich("title", { mark: markAccent })}
       />
 
-      <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-6 md:gap-6">
+      <div data-scroll-stagger className="mt-12 grid gap-4 md:mt-16 md:grid-cols-6 md:gap-6">
         {/* База знаний — широкая карточка */}
         <FeatureCard className="md:col-span-6 lg:col-span-4 lg:flex-row lg:items-center lg:gap-10">
           <div className="flex flex-1 flex-col gap-5">
@@ -66,23 +68,23 @@ export async function Features() {
         </FeatureCard>
 
         {/* «Взять на себя» — инверсная плитка: заголовок сверху, описание прижато к низу */}
-        <div className="flex flex-col gap-5 rounded-hero bg-inverse p-6 text-inverse-foreground sm:p-8 md:col-span-6 lg:col-span-2">
-          <IconDisc icon={HandIcon} tone="onInverse" />
+        <div data-scroll-card data-nav-surface="dark" className="flex flex-col gap-5 rounded-hero bg-hero p-6 text-hero-foreground sm:p-8 md:col-span-6 lg:col-span-2">
+          <IconDisc icon={HandIcon} />
           <h3 className="text-h2 text-balance">{t("items.handoff.title")}</h3>
-          <StudioObject src="/landing/bell.webp" tone="dark" className="mx-auto -my-3 size-40 sm:size-44" />
+          <RingingBell label={t("mock.ringBell")} />
           <div
             aria-hidden="true"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-full bg-inverse-foreground/10 py-1.5 pr-1.5 pl-4"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-full bg-hero-foreground/10 py-1.5 pr-1.5 pl-4"
           >
             <span className="flex items-center gap-2 text-small">
               <BotIcon className="size-4" />
               {t("mock.agentAnswers")}
             </span>
-            <span className="rounded-full bg-inverse-foreground px-3 py-1.5 text-small font-medium text-inverse">
+            <span className="rounded-full bg-hero-foreground px-3 py-1.5 text-small font-medium text-hero">
               {t("mock.takeOver")}
             </span>
           </div>
-          <p className="mt-auto text-body text-pretty text-inverse-foreground/75">{t("items.handoff.text")}</p>
+          <p className="mt-auto text-body text-pretty text-hero-muted">{t("items.handoff.text")}</p>
         </div>
 
         {/* Обучение словами: «было / стало» подписано текстом, а не только цветом */}
@@ -138,7 +140,7 @@ export async function Features() {
           <MiniCard className="mt-auto flex flex-col gap-3">
             <div className="flex items-end justify-between gap-3">
               <span className="text-small text-muted-foreground">{tHero("item")}</span>
-              <span className="text-h3 whitespace-nowrap tabular-nums">{tHero("amount")}</span>
+              <RollingNumber className="text-h3 whitespace-nowrap" value={tHero("amount")} />
             </div>
             <StatusBadge tone="warning" className="self-start">
               {t("mock.invoiceWaiting")}

@@ -1,9 +1,11 @@
 import { ArrowRightIcon, BotIcon, CalendarDaysIcon, ClockIcon } from "lucide-react";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { StatusBadge, type StatusTone } from "@/components/ui/status-badge";
 import { BRAND_NAME } from "@/config/brand";
 import { ROUTES } from "@/config/routes";
 import { PillLink, Section, SplitHeading } from "./primitives";
+import { RollingNumber } from "./rolling-number";
 import { SECTION_IDS } from "./sections";
 import { StudioObject } from "./studio-object";
 
@@ -25,7 +27,7 @@ export async function ClosingHour() {
   };
 
   return (
-    <Section id={SECTION_IDS.closingHour} labelledBy="closing-hour-title">
+    <Section id={SECTION_IDS.closingHour} labelledBy="closing-hour-title" className="border-y border-border bg-card">
       <SplitHeading
         id="closing-hour-title"
         eyebrow={t("eyebrow")}
@@ -40,9 +42,9 @@ export async function ClosingHour() {
         }
       />
 
-      <div className="mt-12 grid gap-4 md:mt-16 md:gap-6 lg:grid-cols-4">
+      <div data-scroll-stagger className="mt-10 grid gap-4 md:gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         {/* Широкая карточка: сообщение бота, как оно выглядит в Telegram */}
-        <figure className="flex flex-col gap-4 rounded-hero bg-muted p-4 sm:p-8 lg:col-span-2">
+        <figure data-scroll-card className="flex flex-col gap-4 rounded-hero border border-border bg-muted p-4 sm:p-7">
           <figcaption className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-2.5">
               <span className="inline-flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -55,7 +57,7 @@ export async function ClosingHour() {
             </span>
           </figcaption>
 
-          <div className="flex flex-col gap-5 rounded-card rounded-tl-md bg-card p-4 text-card-foreground sm:p-5">
+          <div className="flex flex-1 flex-col gap-5 rounded-card rounded-tl-md bg-card p-4 text-card-foreground sm:p-5">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <span className="text-h3 text-foreground">{t("summary.heading")}</span>
               <span className="text-small text-muted-foreground">{t("summary.date")}</span>
@@ -66,7 +68,7 @@ export async function ClosingHour() {
                 <p className="flex items-center gap-2">
                   <StatusBadge tone={group.tone}>{t(`summary.${group.key}`)}</StatusBadge>
                   <span className="text-small font-medium text-muted-foreground tabular-nums">
-                    {lines[group.key].length}
+                    <RollingNumber value={lines[group.key].length} />
                   </span>
                 </p>
                 <ul className="flex flex-col gap-1.5 pl-1">
@@ -87,17 +89,30 @@ export async function ClosingHour() {
           </div>
         </figure>
 
-        {/* Время сводки: на витрине — часы с перекидными цифрами */}
-        <div className="flex flex-col gap-2 overflow-hidden rounded-hero bg-muted p-6 text-foreground sm:p-8">
-          <StudioObject src="/landing/clock.webp" className="mx-auto -mt-4 mb-1 size-44 sm:size-48" />
-          <p className="text-h1 whitespace-nowrap">{t("tiles.time.value")}</p>
-          <p className="text-lead text-muted-foreground">{t("tiles.time.title")}</p>
-          <p className="mt-auto pt-6 text-body text-pretty text-muted-foreground">{t("tiles.time.text")}</p>
-        </div>
-        <div className="flex flex-col gap-2 rounded-hero bg-inverse p-6 text-inverse-foreground sm:p-8">
-          <p className="text-h1 whitespace-nowrap">{t("tiles.lists.value")}</p>
-          <p className="text-lead text-inverse-foreground/75">{t("tiles.lists.title")}</p>
-          <p className="mt-auto pt-6 text-body text-pretty text-inverse-foreground/75">{t("tiles.lists.text")}</p>
+        <div className="grid gap-4 md:gap-6">
+          <div data-scroll-card className="grid items-center gap-x-4 gap-y-2 overflow-hidden rounded-hero border border-border bg-background p-5 text-foreground min-[380px]:grid-cols-[1fr_auto] sm:p-7">
+            <div>
+              <p className="text-h1 whitespace-nowrap"><RollingNumber value={t("tiles.time.value")} /></p>
+              <p className="text-lead text-muted-foreground">{t("tiles.time.title")}</p>
+            </div>
+            <StudioObject src="/landing/clock.webp" className="mx-auto size-24 sm:size-28" />
+            <p className="text-body text-pretty text-muted-foreground min-[380px]:col-span-2">{t("tiles.time.text")}</p>
+          </div>
+          <div data-scroll-card data-nav-surface="dark" className="overflow-hidden rounded-hero bg-hero text-hero-foreground">
+            <Image
+              src="/landing/muno-closing.webp"
+              alt=""
+              width={1050}
+              height={588}
+              unoptimized
+              className="aspect-[2.4] w-full object-cover object-[center_47%] hue-rotate-[51deg] saturate-125"
+            />
+            <div className="flex flex-col gap-1.5 p-5 sm:p-7">
+              <p className="text-h1"><RollingNumber value={t("tiles.lists.value")} /></p>
+              <p className="text-lead text-hero-muted">{t("tiles.lists.title")}</p>
+              <p className="pt-2 text-body text-pretty text-hero-muted">{t("tiles.lists.text")}</p>
+            </div>
+          </div>
         </div>
       </div>
 

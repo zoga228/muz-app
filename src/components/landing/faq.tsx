@@ -1,6 +1,7 @@
 import { ChevronDownIcon, CircleHelpIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import styles from "./faq.module.css";
 import { Eyebrow, Section } from "./primitives";
 import { SECTION_IDS } from "./sections";
 
@@ -14,7 +15,7 @@ export async function Faq() {
   const t = await getTranslations("landing.faq");
 
   return (
-    <Section id={SECTION_IDS.faq} labelledBy="faq-title" spacing="flushTop">
+    <Section id={SECTION_IDS.faq} labelledBy="faq-title" spacing="flushTop" className={styles.section}>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="flex flex-col items-start gap-4 lg:sticky lg:top-28 lg:self-start">
           <Eyebrow icon={CircleHelpIcon}>{t("eyebrow")}</Eyebrow>
@@ -41,6 +42,9 @@ export async function Faq() {
             </Collapsible>
           ))}
         </div>
+      </div>
+      <div className={styles.transition} aria-hidden="true">
+        <span data-nav-surface="dark" className={styles.darkEdge} />
       </div>
     </Section>
   );

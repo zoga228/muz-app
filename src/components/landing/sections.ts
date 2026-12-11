@@ -1,13 +1,14 @@
 import {
-  AtSignIcon,
-  GlobeIcon,
-  MessageCircleIcon,
-  PhoneIcon,
-  SendIcon,
+  CameraIcon,
+  MessagesSquareIcon,
+  PanelsTopLeftIcon,
+  PhoneCallIcon,
+  SendHorizontalIcon,
 } from "lucide-react";
 
 /** Якоря секций лендинга. Идентификаторы используются и в навигации, и в самих секциях. */
 export const SECTION_IDS = {
+  demo: "demo",
   how: "how",
   features: "features",
   channels: "channels",
@@ -32,11 +33,11 @@ export const NAV_ITEMS = [
  * мессенджеров не используем (DESIGN.md, 2.3.4), канал всегда подписан названием.
  */
 export const CHANNELS = [
-  { key: "whatsapp", icon: MessageCircleIcon },
-  { key: "instagram", icon: AtSignIcon },
-  { key: "telegram", icon: SendIcon },
-  { key: "site", icon: GlobeIcon },
-  { key: "phone", icon: PhoneIcon },
+  { key: "whatsapp", icon: MessagesSquareIcon },
+  { key: "instagram", icon: CameraIcon },
+  { key: "telegram", icon: SendHorizontalIcon },
+  { key: "site", icon: PanelsTopLeftIcon },
+  { key: "phone", icon: PhoneCallIcon },
 ] as const;
 
 export type ChannelKey = (typeof CHANNELS)[number]["key"];

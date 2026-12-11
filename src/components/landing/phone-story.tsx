@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Phone } from "./phone";
 import { cx } from "./primitives";
+import { RollingNumber } from "./rolling-number";
 
 export type StoryStep = { key: string; title: string; text: string; screen: ReactNode };
 
@@ -96,7 +97,7 @@ export function PhoneStory({ steps }: { steps: StoryStep[] }) {
                 index === active ? "bg-card text-foreground shadow-float" : "text-muted-foreground",
               )}
             >
-              {index + 1}
+              <RollingNumber value={index + 1} />
               {index === active && !picked ? (
                 <span
                   key={active}
@@ -115,12 +116,12 @@ export function PhoneStory({ steps }: { steps: StoryStep[] }) {
           <h3 className="text-h2 text-balance text-foreground">{current.title}</h3>
           <p className="text-body text-pretty text-muted-foreground">{current.text}</p>
         </div>
-        <div className="mt-8">{phone}</div>
+        <div className="mt-8 rounded-hero bg-hero bg-linear-to-br from-hero to-hero-2 px-2 py-6 sm:px-5">{phone}</div>
       </div>
 
       {/* Широкий экран: шаги прокручиваются, телефон прилип. */}
-      <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
-        <ol>
+      <div className="hidden lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
+        <ol className="divide-y divide-border border-y border-border">
           {steps.map((step, index) => (
             <li
               key={step.key}
@@ -128,22 +129,22 @@ export function PhoneStory({ steps }: { steps: StoryStep[] }) {
                 stepRefs.current[index] = element;
               }}
               data-index={index}
-              className="flex min-h-[72vh] items-center first:min-h-[60vh] last:min-h-[60vh]"
+              className="flex min-h-[max(15rem,40vh)] items-center py-8 first:min-h-[max(19rem,45vh)] last:min-h-[max(20rem,50vh)]"
             >
               <div
                 className={cx(
-                  "flex max-w-[30rem] flex-col gap-3 transition-opacity duration-500 motion-reduce:transition-none",
-                  index === active ? "opacity-100" : "opacity-35",
+                  "flex max-w-[30rem] flex-col gap-3 border-l-2 py-2 pl-6 transition-colors duration-500 motion-reduce:transition-none",
+                  index === active ? "border-primary" : "border-transparent",
                 )}
               >
                 <span className="inline-flex items-center gap-3 text-small font-medium text-muted-foreground">
                   <span
                     className={cx(
-                      "inline-flex size-8 items-center justify-center rounded-full text-sm tabular-nums transition-colors duration-300",
+                        "inline-flex size-9 items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-300",
                       index === active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
                     )}
                   >
-                    {index + 1}
+                    <RollingNumber value={index + 1} />
                   </span>
                   {t("progress", { number: index + 1, total: steps.length })}
                 </span>
@@ -154,7 +155,7 @@ export function PhoneStory({ steps }: { steps: StoryStep[] }) {
           ))}
         </ol>
         <div className="relative">
-          <div className="sticky top-[max(6rem,calc(50vh-19.5rem))]">
+          <div className="sticky top-[max(6rem,calc(50vh-18rem))] rounded-hero bg-hero bg-linear-to-br from-hero to-hero-2 px-6 py-6">
             {phone}
             <div aria-hidden className="mx-auto mt-6 flex w-fit gap-1.5">
               {steps.map((step, index) => (
@@ -162,7 +163,7 @@ export function PhoneStory({ steps }: { steps: StoryStep[] }) {
                   key={step.key}
                   className={cx(
                     "h-1.5 rounded-full transition-all duration-500",
-                    index === active ? "w-6 bg-primary" : "w-1.5 bg-border",
+                    index === active ? "w-6 bg-hero-foreground" : "w-1.5 bg-hero-foreground/40",
                   )}
                 />
               ))}

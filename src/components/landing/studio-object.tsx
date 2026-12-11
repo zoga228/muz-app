@@ -21,9 +21,9 @@ export function StudioObject({
   tone?: "light" | "dark";
   priority?: boolean;
 }) {
-  const tiltRef = useRef<HTMLDivElement>(null);
+  const tiltRef = useRef<HTMLSpanElement>(null);
 
-  function tilt(event: React.PointerEvent<HTMLDivElement>) {
+  function tilt(event: React.PointerEvent<HTMLSpanElement>) {
     const element = tiltRef.current;
     if (!element || event.pointerType !== "mouse") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -38,20 +38,20 @@ export function StudioObject({
   }
 
   return (
-    <div aria-hidden onPointerMove={tilt} onPointerLeave={release} className={cx("relative isolate", className)}>
-      <div
+    <span aria-hidden onPointerMove={tilt} onPointerLeave={release} className={cx("relative isolate block", className)}>
+      <span
         className={cx(
           "absolute inset-[8%] -z-10 rounded-full blur-3xl",
           tone === "light" ? "bg-card" : "bg-primary/35",
         )}
       />
-      <div
+      <span
         className={cx(
           "absolute bottom-[4%] left-1/2 -z-10 h-[7%] w-[56%] -translate-x-1/2 rounded-[50%] blur-md",
           tone === "light" ? "bg-foreground/14" : "bg-inverse-foreground/6",
         )}
       />
-      <div ref={tiltRef} className="h-full w-full transition-transform duration-300 ease-out will-change-transform">
+      <span ref={tiltRef} className="block h-full w-full transition-transform duration-300 ease-out will-change-transform">
         <Image
           src={src}
           alt=""
@@ -62,7 +62,7 @@ export function StudioObject({
           className="h-full w-full animate-float object-contain drop-shadow-[0_18px_24px_color-mix(in_oklab,var(--foreground)_14%,transparent)] select-none"
           draggable={false}
         />
-      </div>
-    </div>
+      </span>
+    </span>
   );
 }

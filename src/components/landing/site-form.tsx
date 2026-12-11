@@ -15,12 +15,14 @@ import { parseSiteAddress, SITE_ADDRESS_MAX_LENGTH } from "./site-address";
 export function SiteForm({
   tone = "default",
   align = "center",
+  intro = false,
   className,
 }: {
   /** default — на светлом фоне, inverse — на тёмной плитке, hero — на насыщенной панели первого экрана. */
   tone?: "default" | "inverse" | "hero";
   /** Выравнивание подсказки и ошибки под полем. */
   align?: "center" | "start";
+  intro?: boolean;
   className?: string;
 }) {
   const t = useTranslations("landing.siteForm");
@@ -64,7 +66,7 @@ export function SiteForm({
       method="get"
       noValidate
       onSubmit={handleSubmit}
-      className={cx("flex w-full flex-col gap-3", className)}
+      className={cx("flex w-full flex-col gap-3", intro && "hero-intro [--hero-intro-delay:375ms]", className)}
     >
       <label htmlFor={inputId} className="sr-only">
         {t("label")}
@@ -89,7 +91,7 @@ export function SiteForm({
           }}
           className={cx("h-12 w-full min-w-0 rounded-full border px-5 text-base outline-none focus-visible:ring-2 sm:h-11 sm:w-auto sm:flex-1 sm:border-0 sm:bg-transparent sm:backdrop-blur-none sm:focus-visible:ring-0", field)}
         />
-        <button type="submit" className={pillClass(tone === "hero" ? "hero" : "primary", "form")}>
+        <button type="submit" className={pillClass(tone === "hero" ? "hero" : "primary", "form", intro ? "hero-intro [--hero-intro-delay:515ms]" : undefined)}>
           {t("submit")}
           <ArrowRightIcon aria-hidden />
         </button>

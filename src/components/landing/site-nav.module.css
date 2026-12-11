@@ -1,0 +1,46 @@
+.header {
+  color: var(--hero-foreground);
+}
+
+.header [data-nav-ink="page"] {
+  color: var(--foreground);
+}
+
+.header [data-nav-ink="light"] {
+  color: var(--hero-foreground);
+}
+
+.label {
+  display: inline-flex;
+  white-space: pre;
+}
+
+.letter {
+  display: inline-grid;
+}
+
+/* Невидимая жирная буква удерживает ширину при смене веса. */
+.letter::before {
+  grid-area: 1 / 1;
+  content: attr(data-letter);
+  font-weight: 700;
+  visibility: hidden;
+}
+
+.glyph {
+  grid-area: 1 / 1;
+  justify-self: center;
+  font-variation-settings: "wght" 400;
+  transition: font-variation-settings 220ms ease-out;
+}
+
+.navLink:is(:hover, :focus-visible) .glyph {
+  font-variation-settings: "wght" 700;
+  transition-delay: var(--nav-letter-delay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glyph {
+    transition: none;
+  }
+}

@@ -35,7 +35,7 @@ export function PhoneHeader({
 }) {
   return (
     <div className="flex items-center gap-2.5 border-b border-border bg-card px-4 pt-12 pb-3">
-      <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+      <span className="inline-flex size-8 items-center justify-center rounded-[0.6rem] bg-primary text-primary-foreground">
         <Icon className="size-4" />
       </span>
       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{title}</span>

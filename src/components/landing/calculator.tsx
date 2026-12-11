@@ -12,13 +12,15 @@ import {
   compareCosts,
   parseAmount,
 } from "@/lib/calculator";
+import { AmbientVideo } from "./ambient-video";
 import { Container, Eyebrow } from "./primitives";
+import { RollingNumber } from "./rolling-number";
 import { SECTION_IDS } from "./sections";
 
 /** Верхняя граница ползунка: оклады выше вводятся в поле. */
 const SLIDER_MAX = 1_500_000;
 
-const FIELD = "h-12 rounded-lg bg-card px-4 text-base tabular-nums md:text-base";
+const FIELD = "h-12 rounded-lg bg-card px-4 font-landing-numbers text-base tabular-nums md:text-base";
 
 /**
  * Калькулятор: оклад менеджеров против тарифа, которого хватит на объём сообщений.
@@ -137,33 +139,40 @@ export function Calculator() {
             role="group"
             aria-label={t("result.label")}
             aria-live="polite"
-            className="flex flex-col gap-6 rounded-card bg-card p-6 text-card-foreground sm:p-8"
+            data-nav-surface="dark"
+            className="relative isolate flex min-w-0 flex-col gap-6 overflow-hidden rounded-card border border-hero-foreground/15 bg-hero p-6 text-hero-foreground sm:p-8"
           >
+            <AmbientVideo />
+            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-hero/95 via-hero/80 to-hero/62" />
             <dl className="flex flex-col gap-6">
               <div className="flex flex-col gap-1.5">
-                <dt className="text-body text-muted-foreground">{t("result.managers", { count: input.managers })}</dt>
-                <dd className="text-h1 break-words text-foreground tabular-nums">{money(result.managersCostKzt)}</dd>
-                <dd className="text-small text-muted-foreground">{t("result.managersNote")}</dd>
+                <dt className="text-body text-hero-muted">{t("result.managers", { count: input.managers })}</dt>
+                <dd className="text-[clamp(1.25rem,5.4vw,2.6rem)] font-medium tracking-tight">
+                  <RollingNumber value={money(result.managersCostKzt)} />
+                </dd>
+                <dd className="text-small text-hero-muted">{t("result.managersNote")}</dd>
               </div>
-              <div className="flex flex-col gap-1.5 border-t border-border pt-6">
-                <dt className="text-body text-muted-foreground">{t("result.agent", { plan: planName })}</dt>
+              <div className="flex flex-col gap-1.5 border-t border-hero-foreground/20 pt-6">
+                <dt className="text-body text-hero-muted">{t("result.agent", { plan: planName })}</dt>
                 {result.mode === "priced" ? (
                   <>
-                    <dd className="text-h1 break-words text-foreground tabular-nums">{money(result.agentCostKzt)}</dd>
-                    <dd className="text-small text-muted-foreground">{t("result.perMonth")}</dd>
+                    <dd className="text-[clamp(1.25rem,5.4vw,2.6rem)] font-medium tracking-tight">
+                      <RollingNumber value={money(result.agentCostKzt)} />
+                    </dd>
+                    <dd className="text-small text-hero-muted">{t("result.perMonth")}</dd>
                   </>
                 ) : result.mode === "custom" ? (
-                  <dd className="text-h2 text-foreground">{tPlans("custom")}</dd>
+                  <dd className="text-h2">{tPlans("custom")}</dd>
                 ) : (
                   <>
-                    <dd className="text-h1 text-foreground">{tCurrency("pricePending")}</dd>
-                    <dd className="text-small text-muted-foreground">{tCurrency("pricePendingHint")}</dd>
+                    <dd className="text-h1">{tCurrency("pricePending")}</dd>
+                    <dd className="text-small text-hero-muted">{tCurrency("pricePendingHint")}</dd>
                   </>
                 )}
               </div>
             </dl>
 
-            <p className="border-t border-border pt-6 text-lead text-pretty text-foreground">
+            <p className="border-t border-hero-foreground/20 pt-6 text-lead text-pretty">
               {result.mode === "pending"
                 ? t("result.pendingText")
                 : result.mode === "custom"
@@ -175,7 +184,7 @@ export function Calculator() {
                       : t("result.equal")}
             </p>
 
-            <p className="mt-auto flex items-start gap-2 text-small text-pretty text-muted-foreground">
+            <p className="mt-auto flex items-start gap-2 text-small text-pretty text-hero-muted">
               <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
               {t("disclaimer")}
             </p>

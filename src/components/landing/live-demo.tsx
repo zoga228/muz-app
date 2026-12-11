@@ -1,11 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
-  BotIcon,
   CalendarClockIcon,
   CheckIcon,
-  CircleDotIcon,
+  ArrowLeftIcon,
   HandIcon,
   InfoIcon,
   ReceiptTextIcon,
@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TypingDots } from "./phone";
 import { cx, pillClass } from "./primitives";
+import { RollingNumber } from "./rolling-number";
 
 /** Вопросы записанного примера и карточка, которую агент прикладывает к ответу. */
 const SCRIPT = [
@@ -32,6 +33,7 @@ type Message = { id: number; from: "client" | "agent"; key: ScriptKey };
 /** Сколько агент «печатает» и с каким шагом появляются строки журнала. */
 const TYPING_MS = 1100;
 const LOG_STEP_MS = 380;
+const AGENT_AVATAR = "/landing/demo-agent.webp";
 
 /**
  * Живой пример: посетитель задаёт вопросы клиента, агент отвечает и прикладывает карточки
@@ -45,7 +47,9 @@ export function LiveDemo() {
   const [log, setLog] = useState<Array<{ id: string; text: string }>>([]);
   const timers = useRef<number[]>([]);
   const chatRef = useRef<HTMLDivElement>(null);
+  const firstQuestionRef = useRef<HTMLButtonElement>(null);
   const nextId = useRef(0);
+  const isEmpty = messages.length === 0;
 
   useEffect(
     () => () => timers.current.forEach((timer) => window.clearTimeout(timer)),
@@ -104,7 +108,7 @@ export function LiveDemo() {
   }
 
   return (
-    <div className="mt-12 grid gap-4 rounded-hero bg-muted p-3 sm:p-4 md:mt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-4 lg:gap-y-0">
+    <div data-nav-surface="page" className="mt-6 grid gap-4 rounded-card bg-muted p-3 sm:p-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-4 lg:gap-y-0">
       {/* Вопросы; на телефоне сразу под ними переписка, затем журнал */}
 
       <div className="flex flex-col gap-3 px-3 pt-3 sm:px-5 sm:pt-5 order-1 lg:order-none lg:col-start-1 lg:row-start-1 lg:pb-6">
@@ -112,11 +116,12 @@ export function LiveDemo() {
           {t("questions")}
         </h3>
         <ul className="flex flex-col gap-2">
-          {SCRIPT.map((item) => {
+          {SCRIPT.map((item, index) => {
             const done = asked.has(item.key);
             return (
               <li key={item.key}>
                 <button
+                  ref={index === 0 ? firstQuestionRef : undefined}
                   type="button"
                   onClick={() => ask(item)}
                   disabled={done || typing}
@@ -197,19 +202,13 @@ export function LiveDemo() {
 
       {/* Окно переписки */}
       <div className="flex h-[30rem] sm:h-[34rem] order-2 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 flex-col overflow-hidden rounded-[1.75rem] bg-card shadow-float ring-1 ring-border">
-        <div className="flex items-center gap-3 border-b border-border px-5 py-4">
-          <span className="inline-flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <BotIcon aria-hidden className="size-5" />
+        <div className="flex min-h-[4.5rem] flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border bg-card px-4 py-3 sm:px-5">
+          <span className="text-sm font-semibold text-foreground">{t("chatTitle")}</span>
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-muted py-1 pr-3 pl-1 text-xs font-medium text-foreground">
+            <Image src={AGENT_AVATAR} alt="" width={32} height={32} unoptimized className="size-8 shrink-0 rounded-full object-cover" />
+            <span>{t("chatStatus")}</span>
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-success" />
           </span>
-          <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-semibold text-foreground">
-              {t("chatTitle")}
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              <CircleDotIcon aria-hidden className="size-3 text-success" />
-              {t("chatStatus")}
-            </span>
-          </div>
         </div>
 
         <div
@@ -217,12 +216,24 @@ export function LiveDemo() {
           aria-live="polite"
           className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-muted/50 px-4 py-5 sm:px-6"
         >
-          {messages.length === 0 && !typing ? (
-            <div className="m-auto flex max-w-[16rem] flex-col items-center gap-2 text-center text-body text-muted-foreground">
-              <SparklesIcon aria-hidden className="size-5 text-primary" />
-              {t("composer")}
+          <div className={cx("flex flex-col items-start gap-3", isEmpty ? "m-auto w-full max-w-[21rem]" : "max-w-[86%] self-start")}>
+            <div className="flex items-end gap-2.5">
+              <Image src={AGENT_AVATAR} alt="" width={32} height={32} unoptimized className="size-8 shrink-0 rounded-full object-cover" />
+              <p className="rounded-2xl rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-body text-foreground sm:px-4">
+                {t("greeting")}
+              </p>
             </div>
-          ) : null}
+            {isEmpty ? (
+              <button
+                type="button"
+                onClick={() => firstQuestionRef.current?.focus()}
+                className="group ml-[2.625rem] inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-3.5 py-2 text-left text-small font-medium text-accent-foreground transition-colors hover:bg-primary/15 focus-visible:focus-ring"
+              >
+                <ArrowLeftIcon aria-hidden className="size-4 shrink-0 rotate-90 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 lg:rotate-0 lg:group-hover:-translate-x-0.5 lg:group-hover:translate-y-0" />
+                {t("composer")}
+              </button>
+            ) : null}
+          </div>
           {messages.map((message) =>
             message.from === "client" ? (
               <p
@@ -284,7 +295,7 @@ function AgentCard({ kind }: { kind: (typeof SCRIPT)[number]["card"] }) {
               key={slot}
               className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-foreground tabular-nums"
             >
-              {slot}
+              <RollingNumber value={slot} />
             </span>
           ))}
         </span>
@@ -300,7 +311,7 @@ function AgentCard({ kind }: { kind: (typeof SCRIPT)[number]["card"] }) {
         </div>
         <div className="flex items-end justify-between gap-3">
           <span className="text-h2 font-semibold text-foreground tabular-nums">
-            {t("invoiceAmount")}
+            <RollingNumber value={t("invoiceAmount")} />
           </span>
           <StatusBadge tone="warning">{t("invoiceStatus")}</StatusBadge>
         </div>

@@ -5,7 +5,6 @@ import { Channels } from "@/components/landing/channels";
 import { ClosingHour } from "@/components/landing/closing-hour";
 import { Faq } from "@/components/landing/faq";
 import { Features } from "@/components/landing/features";
-import { FinalCta } from "@/components/landing/final-cta";
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { TryIt } from "@/components/landing/try-it";
@@ -44,8 +43,8 @@ export default function LandingPage() {
   return (
     <>
       <Hero />
-      <HowItWorks />
       <TryIt />
+      <HowItWorks />
       <Features />
       <Channels />
       <ClosingHour />
@@ -53,7 +52,6 @@ export default function LandingPage() {
       <Calculator />
       <Security />
       <Faq />
-      <FinalCta />
     </>
   );
 }

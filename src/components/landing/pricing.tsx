@@ -1,8 +1,9 @@
-import { HandCoinsIcon, InfoIcon, TagIcon } from "lucide-react";
+import { HandCoinsIcon, InfoIcon, PercentIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { PLAN_IDS, PLANS, USAGE_METRICS, type PlanId } from "@/config/plans";
 import { ROUTES } from "@/config/routes";
 import { CenteredHeading, cx, IconDisc, PillLink, Section } from "./primitives";
+import { RollingNumber } from "./rolling-number";
 import { SECTION_IDS } from "./sections";
 
 /** Тариф, выделенный рамкой core-цвета (DESIGN.md, раздел 6). */
@@ -19,7 +20,7 @@ export async function Pricing() {
 
   return (
     <Section id={SECTION_IDS.pricing} labelledBy="pricing-title" spacing="tightBottom">
-      <CenteredHeading id="pricing-title" eyebrow={t("eyebrow")} eyebrowIcon={TagIcon} title={t("title")} lead={t("lead")} />
+      <CenteredHeading id="pricing-title" eyebrow={t("eyebrow")} eyebrowIcon={PercentIcon} title={t("title")} lead={t("lead")} />
 
       {hasPendingPrice ? (
         <p className="mx-auto mt-6 flex max-w-[40rem] items-start justify-center gap-2 text-center text-small text-pretty text-muted-foreground">
@@ -28,14 +29,14 @@ export async function Pricing() {
         </p>
       ) : null}
 
-      <ul className="mt-12 grid gap-7 md:mt-16 lg:grid-cols-3 lg:gap-6">
+      <ul data-scroll-stagger className="mt-12 grid gap-7 md:mt-16 lg:grid-cols-3 lg:gap-6">
         {PLAN_IDS.map((id) => {
           const plan = PLANS[id];
           const name = tPlans(`${id}.name`);
           const highlighted = id === HIGHLIGHTED_PLAN;
 
           return (
-            <li key={id}>
+            <li key={id} data-scroll-card>
               <article
                 aria-labelledby={`plan-${id}`}
                 className={cx(
@@ -68,7 +69,7 @@ export async function Pricing() {
                   ) : (
                     <>
                       <p className="text-h1 whitespace-nowrap text-foreground tabular-nums">
-                        {format.number(plan.priceKztMonthly)} {tCurrency("kzt")}
+                        <RollingNumber value={format.number(plan.priceKztMonthly)} /> {tCurrency("kzt")}
                       </p>
                       <p className="text-small text-muted-foreground">{tCurrency("perMonth")}</p>
                     </>
@@ -82,7 +83,7 @@ export async function Pricing() {
                       <div key={metric} className="flex items-baseline justify-between gap-4 border-b border-border py-3 text-body">
                         <dt className="text-muted-foreground">{tPlans(`metrics.${metric}`)}</dt>
                         <dd className="shrink-0 font-medium whitespace-nowrap text-foreground tabular-nums">
-                          {limit === null ? tPlans("unlimited") : format.number(limit)}
+                          {limit === null ? tPlans("unlimited") : <RollingNumber value={format.number(limit)} />}
                         </dd>
                       </div>
                     );

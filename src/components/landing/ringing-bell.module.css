@@ -1,0 +1,37 @@
+@media (prefers-reduced-motion: no-preference) {
+  .ringing > span {
+    transform-origin: 50% 84%;
+    animation: bell-tap 680ms both;
+  }
+
+  .ringing::before,
+  .ringing::after {
+    content: "";
+    position: absolute;
+    inset: 18%;
+    z-index: -1;
+    border: 1px solid var(--hero-muted);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: bell-wave 640ms ease-out both;
+  }
+
+  .ringing::after {
+    animation-delay: 200ms;
+  }
+}
+
+@keyframes bell-tap {
+  0%, 100% { transform: rotate(0) scaleY(1); }
+  7% { transform: rotate(-4deg) scaleY(0.91); }
+  18% { transform: rotate(7deg) scaleY(1.04); }
+  32% { transform: rotate(3deg) scaleY(0.94); }
+  44% { transform: rotate(-6deg) scaleY(1.025); }
+  62% { transform: rotate(3deg); }
+  79% { transform: rotate(-1.5deg); }
+}
+
+@keyframes bell-wave {
+  from { transform: scale(0.78); opacity: 0.65; }
+  to { transform: scale(1.45); opacity: 0; }
+}

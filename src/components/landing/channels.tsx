@@ -34,9 +34,9 @@ export async function Channels() {
         <StudioObject src="/landing/bubbles.webp" className="hidden size-56 lg:block" />
       </div>
 
-      <ul className="mt-12 grid gap-4 md:mt-16 md:grid-cols-6 md:gap-6">
+      <ul data-scroll-stagger className="mt-12 grid gap-4 md:mt-16 md:grid-cols-6 md:gap-6">
         {CHANNELS.map(({ key, icon }, index) => (
-          <li key={key} className={cx(index < 2 ? "md:col-span-3" : "md:col-span-2")}>
+          <li key={key} data-scroll-card className={cx(index < 2 ? "md:col-span-3" : "md:col-span-2")}>
             <div className="flex h-full flex-col gap-5 rounded-hero bg-muted p-6 sm:p-8">
               <div className="flex items-center gap-3">
                 <IconDisc icon={icon} />

@@ -19,7 +19,7 @@ import { pillClass } from "./primitives";
 import { NAV_ITEMS } from "./sections";
 
 const ICON_BUTTON =
-  "inline-flex size-9 shrink-0 items-center justify-center rounded-full text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:focus-ring";
 
 /** Меню лендинга на телефоне и планшете: якоря секций, вход и переключатель темы. */
 export function MobileMenu() {
@@ -31,17 +31,19 @@ export function MobileMenu() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <button type="button" aria-label={t("openMenu")} className={`${ICON_BUTTON} lg:hidden`}>
+          <button
+            type="button"
+            aria-label={t("openMenu")}
+            className="pointer-events-auto inline-flex size-11 shrink-0 items-center justify-center rounded-md text-inherit hover:opacity-75 focus-visible:outline-2 focus-visible:outline-current lg:hidden"
+          >
             <MenuIcon aria-hidden className="size-5" />
           </button>
         }
       />
-      <SheetContent side="right" showCloseButton={false} className="w-[min(20rem,88vw)] gap-0">
-        <SheetHeader className="flex-row items-center justify-between gap-3 p-4">
-          <div className="flex flex-col gap-0.5">
-            <SheetTitle>{t("menuTitle")}</SheetTitle>
-            <SheetDescription className="sr-only">{t("menuDescription")}</SheetDescription>
-          </div>
+      <SheetContent side="right" showCloseButton={false} className="landing-theme w-[min(20rem,88vw)] gap-0">
+        <SheetHeader className="flex-row items-center justify-between gap-3 border-b border-border p-4">
+          <SheetTitle>{t("menuTitle")}</SheetTitle>
+          <SheetDescription className="sr-only">{t("menuDescription")}</SheetDescription>
           <SheetClose
             render={
               <button type="button" aria-label={t("closeMenu")} className={ICON_BUTTON}>
@@ -51,14 +53,14 @@ export function MobileMenu() {
           />
         </SheetHeader>
 
-        <nav aria-label={t("label")} className="px-2">
-          <ul className="flex flex-col">
+        <nav aria-label={t("label")} className="p-3">
+          <ul className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
               <li key={item.id}>
                 <a
                   href={`#${item.id}`}
                   onClick={close}
-                  className="flex h-12 items-center rounded-lg px-3 text-base text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-12 items-center rounded-lg px-3 text-base font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:focus-ring"
                 >
                   {t(item.key)}
                 </a>

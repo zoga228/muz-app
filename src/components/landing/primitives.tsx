@@ -17,13 +17,13 @@ export function Container({ className, children }: { className?: string; childre
   return <div className={cx("mx-auto w-full max-w-[1200px] px-4 sm:px-6", className)}>{children}</div>;
 }
 
-/** Вертикальные отступы секции: 64 px на телефоне, 96–112 px на большом экране (DESIGN.md, раздел 5). */
+/** Вертикальные отступы основных и связанных секций лендинга. */
 const SECTION_SPACING = {
-  default: "py-16 md:py-24 lg:py-28",
+  default: "py-14 md:py-18 lg:py-22",
   /** Секция продолжает предыдущую: без верхнего отступа. */
-  flushTop: "pb-16 md:pb-24 lg:pb-28",
+  flushTop: "pb-14 md:pb-18 lg:pb-22",
   /** За секцией сразу идёт связанный блок: нижний отступ меньше. */
-  tightBottom: "pt-16 pb-6 md:pt-24 md:pb-8 lg:pt-28",
+  tightBottom: "pt-14 pb-6 md:pt-18 md:pb-8 lg:pt-22",
 } as const;
 
 /** Секция с якорем. `scroll-mt` не даёт прилипающей шапке перекрыть заголовок при переходе по якорю. */
@@ -31,25 +31,40 @@ export function Section({
   id,
   labelledBy,
   spacing = "default",
+  className,
   children,
 }: {
   id?: string;
   labelledBy?: string;
   spacing?: keyof typeof SECTION_SPACING;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={labelledBy} className={cx("scroll-mt-24", SECTION_SPACING[spacing])}>
+    <section id={id} aria-labelledby={labelledBy} className={cx("scroll-mt-20", SECTION_SPACING[spacing], className)}>
       <Container>{children}</Container>
     </section>
   );
 }
 
-/** Чип-«бровь» над заголовком: иконка + подпись. */
-export function Eyebrow({ icon: Icon, children }: { icon?: IconType; children: ReactNode }) {
+/** Метка над заголовком: значок и подпись на общей подложке. */
+export function Eyebrow({
+  icon: Icon,
+  tone = "default",
+  children,
+}: {
+  icon?: IconType;
+  tone?: "default" | "onHero";
+  children: ReactNode;
+}) {
   return (
-    <p className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-small font-medium text-accent-foreground">
-      {Icon ? <Icon aria-hidden className="size-3.5 shrink-0" /> : null}
+    <p
+      className={cx(
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-small font-medium",
+        tone === "onHero" ? "bg-hero-foreground/95 text-hero" : "bg-muted text-foreground",
+      )}
+    >
+      {Icon ? <Icon aria-hidden className={cx("size-3.5 shrink-0", tone === "onHero" ? "text-hero" : "text-accent-foreground")} /> : null}
       {children}
     </p>
   );
@@ -98,7 +113,7 @@ export function SplitHeading({
   eyebrow?: ReactNode;
   eyebrowIcon?: IconType;
   title: ReactNode;
-  lead: ReactNode;
+  lead?: ReactNode;
   action?: ReactNode;
 }) {
   return (
@@ -110,7 +125,7 @@ export function SplitHeading({
         </h2>
         {action}
       </div>
-      <p className="max-w-[40rem] text-lead text-pretty text-muted-foreground">{lead}</p>
+      {lead ? <p className="max-w-[40rem] text-lead text-pretty text-muted-foreground">{lead}</p> : null}
     </div>
   );
 }
@@ -122,10 +137,7 @@ const PILL_VARIANT = {
   primary: "shine bg-primary text-primary-foreground hover:bg-primary/90",
   inverse: "shine bg-inverse text-inverse-foreground hover:bg-inverse/90",
   /** Светлая кнопка на насыщенной панели первого экрана. */
-  hero: "shine bg-hero-foreground text-hero hover:bg-hero-foreground/92 focus-visible:ring-offset-hero",
-  /** Прозрачная «стеклянная» кнопка на той же панели. */
-  glass:
-    "border border-hero-foreground/25 bg-hero-foreground/8 text-hero-foreground backdrop-blur-sm hover:bg-hero-foreground/16 focus-visible:ring-offset-hero",
+  hero: "shine bg-landing-action text-landing-action-foreground hover:bg-landing-action/90 focus-visible:ring-hero-foreground focus-visible:ring-offset-hero",
   outline: "border border-border bg-card text-foreground hover:bg-muted",
   ghost: "text-foreground hover:bg-muted",
 } as const;
@@ -165,7 +177,7 @@ export function IconDisc({ icon: Icon, tone = "primary" }: { icon: IconType; ton
   return (
     <span
       className={cx(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-full",
+        "inline-flex size-10 shrink-0 items-center justify-center rounded-xl",
         tone === "primary" ? "bg-primary text-primary-foreground" : "bg-inverse-foreground/12 text-inverse-foreground",
       )}
     >
@@ -174,9 +186,9 @@ export function IconDisc({ icon: Icon, tone = "primary" }: { icon: IconType; ton
   );
 }
 
-/** Подложка фича-карточки: спокойный тон без рамки и тени. */
+/** Подложка фича-карточки, которая раскрывается при прокрутке. */
 export function FeatureCard({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx("flex flex-col gap-5 rounded-hero bg-muted p-6 sm:p-8", className)}>{children}</div>;
+  return <div data-scroll-card className={cx("flex flex-col gap-5 rounded-hero border border-border bg-muted p-6 sm:p-8", className)}>{children}</div>;
 }
 
 /** Белая мини-карточка с куском интерфейса внутри фича-карточки. Декоративна: читалкам экрана не показывается. */

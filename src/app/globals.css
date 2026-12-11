@@ -7,6 +7,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-landing-numbers: var(--font-bruno, ui-monospace), var(--font-onest), system-ui, sans-serif;
   /* ---------- Цвета: семантические токены → классы bg-*, text-*, border-*, ring-* ---------- */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -51,6 +52,8 @@
   --color-hero-2: var(--hero-2);
   --color-hero-foreground: var(--hero-foreground);
   --color-hero-muted: var(--hero-muted);
+  --color-landing-action: var(--landing-action);
+  --color-landing-action-foreground: var(--landing-action-foreground);
   --color-hero-ink: var(--hero-ink);
   --color-hero-ink-dim: var(--hero-ink-dim);
 
@@ -280,8 +283,8 @@
  */
 @keyframes rise {
   from {
-    opacity: 0;
-    transform: translateY(32px) scale(0.985);
+    opacity: var(--landing-reveal-opacity, 0);
+    transform: translateY(var(--landing-reveal-distance, 20px));
   }
   to {
     opacity: 1;
@@ -291,10 +294,110 @@
 @utility reveal {
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      animation: rise linear both;
+      animation: rise cubic-bezier(0.16, 1, 0.3, 1) both;
       animation-timeline: view();
-      animation-range: entry 0% entry 60%;
+      animation-range: entry 0% entry 48%;
     }
+  }
+}
+
+/* Демо двигается вместе со скроллом. Карточки запускают короткую анимацию по очереди. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-scroll-demo] {
+    --landing-reveal-opacity: 0.35;
+    --landing-reveal-distance: clamp(52px, 8vw, 96px);
+    --landing-reveal-duration: 720ms;
+  }
+
+  [data-scroll-state="pending"] {
+    opacity: var(--landing-reveal-opacity, 0);
+    transform: translateY(var(--landing-reveal-distance, 20px));
+  }
+
+  [data-scroll-state="entered"] {
+    animation: rise var(--landing-reveal-duration, 580ms) cubic-bezier(0.22, 0.72, 0.2, 1)
+      var(--landing-reveal-delay, 0ms) backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    [data-scroll-demo]:not(:has(:focus-visible)) {
+      animation: rise auto cubic-bezier(0.25, 0.7, 0.25, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 76%;
+    }
+  }
+}
+
+@keyframes hero-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility hero-intro {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hero-intro-rise 720ms cubic-bezier(0.21, 0.73, 0.26, 1) var(--hero-intro-delay, 0ms) backwards;
+
+    /* Клавиатурный фокус сразу показывает элемент и не перезапускает вступление. */
+    &:focus-within {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+}
+
+.landing-theme :where(svg.lucide) {
+  stroke-width: 1.65;
+}
+
+.landing-number-face {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.landing-number-literal::before,
+.landing-digit-glyph::before {
+  content: attr(data-glyph);
+}
+
+.landing-digit {
+  display: inline-block;
+  height: 1.18em;
+  overflow: hidden;
+  font-family: var(--font-bruno, ui-monospace), var(--font-onest), system-ui, sans-serif;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-digit-reel {
+  display: block;
+  transform: translateY(-75%);
+}
+
+.landing-digit-glyph {
+  display: block;
+  min-width: 1ch;
+  height: 1.18em;
+  line-height: 1.18;
+  text-align: center;
+}
+
+@keyframes landing-digit-roll {
+  from { transform: translateY(0); }
+  to { transform: translateY(-75%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-rolling-active] .landing-digit-reel {
+    animation: landing-digit-roll 690ms cubic-bezier(0.22, 0.76, 0.26, 1)
+      calc(var(--digit-delay, 0ms) + var(--landing-reveal-delay, 0ms)) backwards;
   }
 }
 
