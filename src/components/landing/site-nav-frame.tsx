@@ -3,48 +3,24 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./site-nav.module.css";
 
-/** Прозрачная шапка меняет цвет ссылок по поверхности под ними. */
+/** Прозрачная на первом экране шапка с общей подложкой при прокрутке. */
 export function SiteNavFrame({ children }: { children: ReactNode }) {
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
-    const controls = header.querySelectorAll<HTMLElement>("a, button");
-    let frame = 0;
-
-    const updateInk = () => {
-      frame = 0;
-      const tones = Array.from(controls, (control) => {
-        const rect = control.getBoundingClientRect();
-        if (!rect.width || !rect.height) return undefined;
-        const under = document.elementsFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
-          .find((element) => !header.contains(element));
-        return under?.closest("[data-nav-surface]")?.getAttribute("data-nav-surface") === "dark" ? "light" : "page";
-      });
-      controls.forEach((control, index) => {
-        const tone = tones[index];
-        if (tone && control.dataset.navInk !== tone) control.dataset.navInk = tone;
-      });
+    const updateSurface = () => {
+      header.toggleAttribute("data-scrolled", window.scrollY > 12);
     };
 
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(updateInk);
-    };
-
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    window.addEventListener("pageshow", schedule);
-    const layout = new ResizeObserver(schedule);
-    layout.observe(document.body);
+    updateSurface();
+    window.addEventListener("scroll", updateSurface, { passive: true });
+    window.addEventListener("pageshow", updateSurface);
 
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("pageshow", schedule);
-      layout.disconnect();
+      window.removeEventListener("scroll", updateSurface);
+      window.removeEventListener("pageshow", updateSurface);
     };
   }, []);
 

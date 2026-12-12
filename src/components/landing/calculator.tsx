@@ -20,7 +20,7 @@ import { SECTION_IDS } from "./sections";
 /** Верхняя граница ползунка: оклады выше вводятся в поле. */
 const SLIDER_MAX = 1_500_000;
 
-const FIELD = "h-12 rounded-lg bg-card px-4 font-landing-numbers text-base tabular-nums md:text-base";
+const FIELD = "h-12 rounded-xl bg-background px-3.5 font-landing-numbers text-base tabular-nums md:text-base";
 
 /**
  * Калькулятор: оклад менеджеров против тарифа, которого хватит на объём сообщений.
@@ -54,13 +54,13 @@ export function Calculator() {
   const messagesHintId = `${id}-messages-hint`;
 
   return (
-    <section id={SECTION_IDS.calculator} aria-labelledby="calculator-title" className="scroll-mt-24 pb-16 md:pb-24 lg:pb-28">
+    <section id={SECTION_IDS.calculator} aria-labelledby="calculator-title" className="scroll-mt-20 pb-16 md:pb-20 lg:pb-24">
       <Container>
-        <div className="grid gap-8 rounded-hero bg-muted p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-12">
-          <div className="flex flex-col gap-8">
+        <div className="grid gap-6 rounded-[1.75rem] border border-border bg-card p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.03fr)] lg:gap-6">
+          <div className="flex min-w-0 flex-col gap-7 p-3 sm:p-6 lg:p-7">
             <div className="flex flex-col items-start gap-4">
               <Eyebrow icon={CalculatorIcon}>{t("eyebrow")}</Eyebrow>
-              <h2 id="calculator-title" className="text-h1 text-balance text-foreground">
+              <h2 id="calculator-title" className="text-h1 tracking-[-0.038em] text-balance text-foreground">
                 {t("title")}
               </h2>
               <p className="max-w-[34rem] text-body text-pretty text-muted-foreground">{t("lead")}</p>
@@ -139,15 +139,13 @@ export function Calculator() {
             role="group"
             aria-label={t("result.label")}
             aria-live="polite"
-            data-nav-surface="dark"
-            className="relative isolate flex min-w-0 flex-col gap-6 overflow-hidden rounded-card border border-hero-foreground/15 bg-hero p-6 text-hero-foreground sm:p-8"
+            className="relative isolate flex min-w-0 flex-col gap-5 overflow-hidden rounded-hero border border-hero-foreground/15 bg-hero p-5 text-hero-foreground sm:gap-6 sm:p-8"
           >
             <AmbientVideo />
-            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-hero/95 via-hero/80 to-hero/62" />
             <dl className="flex flex-col gap-6">
               <div className="flex flex-col gap-1.5">
                 <dt className="text-body text-hero-muted">{t("result.managers", { count: input.managers })}</dt>
-                <dd className="text-[clamp(1.25rem,5.4vw,2.6rem)] font-medium tracking-tight">
+                <dd className="text-[clamp(1.125rem,4.8vw,2.6rem)] font-medium tracking-tight">
                   <RollingNumber value={money(result.managersCostKzt)} />
                 </dd>
                 <dd className="text-small text-hero-muted">{t("result.managersNote")}</dd>
@@ -156,7 +154,7 @@ export function Calculator() {
                 <dt className="text-body text-hero-muted">{t("result.agent", { plan: planName })}</dt>
                 {result.mode === "priced" ? (
                   <>
-                    <dd className="text-[clamp(1.25rem,5.4vw,2.6rem)] font-medium tracking-tight">
+                    <dd className="text-[clamp(1.125rem,4.8vw,2.6rem)] font-medium tracking-tight">
                       <RollingNumber value={money(result.agentCostKzt)} />
                     </dd>
                     <dd className="text-small text-hero-muted">{t("result.perMonth")}</dd>

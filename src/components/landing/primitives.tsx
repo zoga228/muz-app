@@ -1,5 +1,6 @@
 import type { ComponentProps, ComponentType, ReactNode } from "react";
 import Link from "next/link";
+import styles from "./shiny-button.module.css";
 
 /**
  * Склейка классов без «умного» слияния. Общий `cn` считает типографические утилиты
@@ -19,11 +20,11 @@ export function Container({ className, children }: { className?: string; childre
 
 /** Вертикальные отступы основных и связанных секций лендинга. */
 const SECTION_SPACING = {
-  default: "py-14 md:py-18 lg:py-22",
+  default: "py-16 md:py-20 lg:py-24",
   /** Секция продолжает предыдущую: без верхнего отступа. */
   flushTop: "pb-14 md:pb-18 lg:pb-22",
   /** За секцией сразу идёт связанный блок: нижний отступ меньше. */
-  tightBottom: "pt-14 pb-6 md:pt-18 md:pb-8 lg:pt-22",
+  tightBottom: "pt-16 pb-6 md:pt-20 md:pb-8 lg:pt-24",
 } as const;
 
 /** Секция с якорем. `scroll-mt` не даёт прилипающей шапке перекрыть заголовок при переходе по якорю. */
@@ -61,10 +62,10 @@ export function Eyebrow({
     <p
       className={cx(
         "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-small font-medium",
-        tone === "onHero" ? "bg-hero-foreground/95 text-hero" : "bg-muted text-foreground",
+        tone === "onHero" ? "bg-hero-foreground/10 text-hero-foreground ring-1 ring-inset ring-hero-foreground/20" : "bg-muted text-foreground",
       )}
     >
-      {Icon ? <Icon aria-hidden className={cx("size-3.5 shrink-0", tone === "onHero" ? "text-hero" : "text-accent-foreground")} /> : null}
+      {Icon ? <Icon aria-hidden className={cx("size-3.5 shrink-0", tone === "onHero" ? "text-landing-action" : "text-accent-foreground")} /> : null}
       {children}
     </p>
   );
@@ -90,9 +91,9 @@ export function CenteredHeading({
   lead?: ReactNode;
 }) {
   return (
-    <div className="reveal mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
+    <div className="reveal mx-auto flex max-w-3xl flex-col items-center gap-4 text-center md:gap-5">
       {eyebrow ? <Eyebrow icon={eyebrowIcon}>{eyebrow}</Eyebrow> : null}
-      <h2 id={id} className="text-h1 text-balance text-foreground">
+      <h2 id={id} className="text-h1 tracking-[-0.038em] text-balance text-foreground">
         {title}
       </h2>
       {lead ? <p className="max-w-[40rem] text-lead text-pretty text-muted-foreground">{lead}</p> : null}
@@ -108,6 +109,7 @@ export function SplitHeading({
   title,
   lead,
   action,
+  tone = "default",
 }: {
   id: string;
   eyebrow?: ReactNode;
@@ -115,17 +117,18 @@ export function SplitHeading({
   title: ReactNode;
   lead?: ReactNode;
   action?: ReactNode;
+  tone?: "default" | "onHero";
 }) {
   return (
-    <div className="reveal grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
+    <div className="reveal grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-12">
       <div className="flex flex-col items-start gap-4">
-        {eyebrow ? <Eyebrow icon={eyebrowIcon}>{eyebrow}</Eyebrow> : null}
-        <h2 id={id} className="text-h1 text-balance text-foreground">
+        {eyebrow ? <Eyebrow icon={eyebrowIcon} tone={tone}>{eyebrow}</Eyebrow> : null}
+        <h2 id={id} className={cx("text-h1 tracking-[-0.038em] text-balance", tone === "onHero" ? "text-hero-foreground" : "text-foreground")}>
           {title}
         </h2>
         {action}
       </div>
-      {lead ? <p className="max-w-[40rem] text-lead text-pretty text-muted-foreground">{lead}</p> : null}
+      {lead ? <p className={cx("max-w-[35rem] text-lead text-pretty", tone === "onHero" ? "text-hero-muted" : "text-muted-foreground")}>{lead}</p> : null}
     </div>
   );
 }
@@ -136,8 +139,8 @@ const PILL_BASE =
 const PILL_VARIANT = {
   primary: "shine bg-primary text-primary-foreground hover:bg-primary/90",
   inverse: "shine bg-inverse text-inverse-foreground hover:bg-inverse/90",
-  /** Светлая кнопка на насыщенной панели первого экрана. */
-  hero: "shine bg-landing-action text-landing-action-foreground hover:bg-landing-action/90 focus-visible:ring-hero-foreground focus-visible:ring-offset-hero",
+  /** Кнопка формы на первом экране. */
+  hero: `${styles.heroButton} focus-visible:ring-hero-foreground focus-visible:ring-offset-hero`,
   outline: "border border-border bg-card text-foreground hover:bg-muted",
   ghost: "text-foreground hover:bg-muted",
 } as const;
@@ -172,29 +175,29 @@ export function PillLink({
   return <Link className={pillClass(variant, size, className)} {...props} />;
 }
 
-/** Иконка в круге core-цвета — маркер фича-карточки. */
-export function IconDisc({ icon: Icon, tone = "primary" }: { icon: IconType; tone?: "primary" | "onInverse" }) {
+/** Небольшой маркер карточки. */
+export function IconDisc({ icon: Icon, tone = "default" }: { icon: IconType; tone?: "default" | "onHero" }) {
   return (
     <span
       className={cx(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-xl",
-        tone === "primary" ? "bg-primary text-primary-foreground" : "bg-inverse-foreground/12 text-inverse-foreground",
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-full",
+        tone === "default" ? "bg-muted text-accent-foreground" : "bg-hero-foreground/10 text-hero-foreground",
       )}
     >
-      <Icon aria-hidden className="size-5" />
+      <Icon aria-hidden className="size-[1.125rem]" />
     </span>
   );
 }
 
 /** Подложка фича-карточки, которая раскрывается при прокрутке. */
 export function FeatureCard({ className, children }: { className?: string; children: ReactNode }) {
-  return <div data-scroll-card className={cx("flex flex-col gap-5 rounded-hero border border-border bg-muted p-6 sm:p-8", className)}>{children}</div>;
+  return <div data-scroll-card className={cx("flex min-w-0 flex-col gap-5 rounded-hero border border-border bg-card p-5 sm:p-7", className)}>{children}</div>;
 }
 
 /** Белая мини-карточка с куском интерфейса внутри фича-карточки. Декоративна: читалкам экрана не показывается. */
 export function MiniCard({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div aria-hidden="true" className={cx("rounded-card bg-card p-4 text-card-foreground", className)}>
+    <div aria-hidden="true" className={cx("min-w-0 rounded-card border border-border/75 bg-background p-3.5 text-card-foreground sm:p-4", className)}>
       {children}
     </div>
   );

@@ -152,6 +152,16 @@
 
 /* Палитра лендинга: синий для интерфейса, лаймовый для главных действий на тёмных панелях. */
 .landing-theme {
+  --background: #f6f8fc;
+  --foreground: #132138;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --muted: #edf1f7;
+  --muted-foreground: #52627a;
+  --border: #d9e1ed;
+  --input: #818fa5;
+  --inverse: #172640;
+  --inverse-foreground: #f4f8ff;
   --primary: #1450cd;
   --primary-foreground: #f9fbff;
   --accent: #e9f0ff;
@@ -161,16 +171,28 @@
   --hero-2: #1948ac;
   --hero-foreground: #f4f8ff;
   --hero-muted: #bcd3fa;
+  --landing-demo-edge: color-mix(in srgb, var(--hero-2) 76%, var(--hero));
   --landing-action: #e5fc49;
   --landing-action-foreground: #151c08;
+  --shadow-float: 0 24px 56px -28px #111f3b40, 0 8px 24px -15px #111f3b29;
 }
 
 .dark .landing-theme {
+  --background: #101929;
+  --foreground: #eef4ff;
+  --card: #172338;
+  --muted: #1e2c43;
+  --muted-foreground: #aebcd3;
+  --border: #33425b;
+  --input: #687a96;
+  --inverse: #e1ebfd;
+  --inverse-foreground: #111f3b;
   --primary: #8ab9ff;
   --primary-foreground: #0e1c31;
   --accent: #203657;
   --accent-foreground: #d4e5ff;
   --ring: #8ab9ff;
+  --shadow-float: 0 24px 56px -28px #080e20c9, 0 8px 24px -15px #080e2099;
 }
 
 /*

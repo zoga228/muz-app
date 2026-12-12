@@ -37,7 +37,7 @@ export async function SiteNav() {
 
   return (
     <SiteNavFrame>
-      <div className="mx-auto flex min-h-15 w-full max-w-300 items-center justify-between gap-2 px-2.5 sm:gap-4 sm:px-4 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:px-5">
+      <div className={`${styles.panel} mx-auto flex min-h-15 w-full max-w-300 items-center justify-between gap-2 px-2.5 sm:gap-4 sm:px-4 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:px-5`}>
         <Link
           href={ROUTES.landing}
           aria-label={t("home", { brand: BRAND_NAME })}

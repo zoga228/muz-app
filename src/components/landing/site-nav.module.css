@@ -2,12 +2,27 @@
   color: var(--hero-foreground);
 }
 
-.header [data-nav-ink="page"] {
-  color: var(--foreground);
+.panel {
+  position: relative;
+  isolation: isolate;
 }
 
-.header [data-nav-ink="light"] {
-  color: var(--hero-foreground);
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--hero-foreground) 18%, transparent);
+  border-radius: 1.125rem;
+  background-color: color-mix(in srgb, var(--hero) 89%, transparent);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.header[data-scrolled] .panel::before {
+  backdrop-filter: blur(18px);
+  opacity: 1;
 }
 
 .label {
@@ -40,6 +55,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .panel::before,
   .glyph {
     transition: none;
   }

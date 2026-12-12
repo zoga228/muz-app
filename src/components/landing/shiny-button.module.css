@@ -1,0 +1,69 @@
+@property --landing-cta-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.heroButton {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: var(--landing-action);
+  color: var(--landing-action-foreground);
+}
+
+.heroButton::before,
+.heroButton::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.heroButton::before {
+  --rim: color-mix(in srgb, var(--landing-action) 84%, var(--landing-action-foreground));
+  inset: 0;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(160deg, var(--landing-action), color-mix(in srgb, var(--landing-action) 95%, var(--landing-action-foreground))) padding-box,
+    conic-gradient(
+      from var(--landing-cta-angle, 0deg),
+      var(--rim) 0 22%,
+      var(--landing-action) 30%,
+      var(--hero-foreground) 38%,
+      color-mix(in srgb, var(--hero-foreground) 65%, var(--landing-action)) 44%,
+      var(--rim) 56% 100%
+    ) border-box;
+}
+
+.heroButton::after {
+  inset: 2px;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--landing-action-foreground) 50%, transparent) 0.55px, transparent 0.8px) 0 0 / 4px 4px,
+    linear-gradient(115deg, transparent, color-mix(in srgb, var(--hero-foreground) 75%, transparent), transparent);
+  mask-image: conic-gradient(from var(--landing-cta-angle, 0deg), transparent 0 19%, var(--hero-foreground) 36% 43%, transparent 60% 100%);
+  opacity: 0.38;
+}
+
+.heroButton:is(:hover, :focus-visible)::after {
+  opacity: 0.74;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroButton::before,
+  .heroButton::after {
+    animation: shine-turn 3s linear infinite;
+  }
+
+  .heroButton::after {
+    transition: opacity 240ms ease-out;
+  }
+}
+
+@keyframes shine-turn {
+  to {
+    --landing-cta-angle: 360deg;
+  }
+}
