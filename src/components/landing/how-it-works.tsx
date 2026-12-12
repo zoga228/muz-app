@@ -213,7 +213,7 @@ export async function HowItWorks() {
   }));
 
   return (
-    <Section id={SECTION_IDS.how} labelledBy="how-title" className="border-y border-border bg-card">
+    <Section id={SECTION_IDS.how} labelledBy="how-title">
       <CenteredHeading
         id="how-title"
         eyebrow={t("eyebrow")}

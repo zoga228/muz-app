@@ -1,0 +1,148 @@
+.clock {
+  position: relative;
+  width: min(100%, 22rem);
+  aspect-ratio: 1.58;
+  align-self: center;
+  margin-block-start: clamp(2rem, 4vw, 3rem);
+  pointer-events: none;
+}
+
+.scheduleTime :global(.landing-digit:first-child) {
+  margin-inline-end: -0.18em;
+}
+
+.body {
+  position: absolute;
+  inset: -32% 0 auto;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 14px color-mix(in srgb, var(--hero) 16%, transparent));
+}
+
+.display {
+  --dial-light: color-mix(in srgb, var(--hero-foreground) 91%, var(--hero));
+  --dial-mid: color-mix(in srgb, var(--hero-foreground) 79%, var(--hero));
+  --flip-cycle: 10s;
+  position: absolute;
+  inset: 35.65% 26.85% 34.55% 15.6%;
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4.6%;
+  transform: skewY(2.8deg);
+  transform-origin: top left;
+}
+
+.dial {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 12% 15% 13% 12%;
+  background: linear-gradient(to bottom, var(--dial-mid), var(--dial-light) 22% 100%);
+  color: var(--hero);
+  perspective: 34cqi;
+}
+
+.dial::after {
+  position: absolute;
+  inset: calc(50% - 0.5px) 0 auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--hero) 65%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.digit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 24cqi/1 "Arial Narrow", Arial, sans-serif;
+  letter-spacing: -0.065em;
+  transform: scaleX(0.88);
+}
+
+.half {
+  position: absolute;
+  inset-inline: 0;
+  height: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.top {
+  top: 0;
+  background: linear-gradient(to bottom, var(--dial-mid), var(--dial-light) 44% 100%);
+  transform-origin: bottom;
+}
+
+.top .digit {
+  bottom: -100%;
+}
+
+.bottom {
+  bottom: 0;
+  background: var(--dial-light);
+  transform-origin: top;
+}
+
+.bottom .digit {
+  top: -100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clock[data-animating] .display {
+    display: grid;
+  }
+
+  .previousTop {
+    animation: previous-top var(--flip-cycle) ease-in infinite;
+  }
+
+  .previousBottom {
+    animation: previous-bottom var(--flip-cycle) step-end infinite;
+  }
+
+  .nextBottom {
+    animation: next-bottom var(--flip-cycle) ease-out infinite;
+  }
+}
+
+@keyframes previous-top {
+  0%, 30% {
+    visibility: visible;
+    transform: rotateX(0);
+  }
+
+  40%, 100% {
+    visibility: hidden;
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes previous-bottom {
+  0% {
+    visibility: visible;
+  }
+
+  50%, 100% {
+    visibility: hidden;
+  }
+}
+
+@keyframes next-bottom {
+  0%, 40% {
+    visibility: hidden;
+    transform: rotateX(90deg);
+  }
+
+  50%, 100% {
+    visibility: visible;
+    transform: rotateX(0);
+  }
+}

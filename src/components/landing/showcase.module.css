@@ -1,0 +1,93 @@
+.intro {
+  background: var(--landing-demo-edge);
+}
+
+.demo {
+  --demo-overlap: 2.5rem;
+  isolation: isolate;
+  margin-top: calc(-1 * var(--demo-overlap));
+}
+
+.demo::before {
+  content: "";
+  position: absolute;
+  inset: var(--demo-overlap) 0 auto;
+  z-index: -1;
+  height: clamp(9rem, 18vw, 17rem);
+  background: linear-gradient(
+    to bottom,
+    var(--landing-demo-edge),
+    color-mix(in srgb, var(--landing-demo-edge) 72%, var(--card)) 28%,
+    color-mix(in srgb, var(--landing-demo-edge) 26%, var(--card)) 63%,
+    var(--card)
+  );
+  pointer-events: none;
+}
+
+@keyframes demo-tilt {
+  from {
+    opacity: var(--landing-reveal-opacity);
+    transform: var(--demo-entry-transform);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demoStage {
+    perspective: 1350px;
+  }
+
+  .demoPanel {
+    --landing-reveal-opacity: 0.78;
+    --landing-reveal-duration: 720ms;
+    --demo-entry-transform: translateY(28px) rotateX(10deg) scale(0.97);
+    transform-origin: 50% 72%;
+  }
+
+  .demoPanel[data-scroll-state="pending"] {
+    transform: var(--demo-entry-transform);
+  }
+
+  .demoPanel[data-scroll-state="entered"] {
+    animation-name: demo-tilt;
+  }
+
+  @supports (animation-timeline: view()) {
+    .demoStage {
+      view-timeline-name: --demo-entry;
+      view-timeline-inset: 5rem 0;
+    }
+
+    .demoPanel:not(:has(:focus-visible)) {
+      animation: demo-tilt auto cubic-bezier(0.23, 0.58, 0.34, 1) both;
+      animation-timeline: --demo-entry;
+      animation-range: entry 22% entry 100%;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .demoPanel {
+      --demo-entry-transform: translateY(36px) rotateX(20deg) scale(0.965);
+    }
+  }
+}
+
+.phone {
+  filter: drop-shadow(0 20px 24px color-mix(in srgb, var(--hero) 27%, transparent))
+    drop-shadow(0 4px 5px color-mix(in srgb, var(--hero) 22%, transparent));
+}
+
+.phoneScreen {
+  inset: 3.05% 3.7% 1.85%;
+  border-radius: 12% / 6%;
+}
+
+@media (min-width: 40rem) {
+  .demo {
+    --demo-overlap: 3.5rem;
+  }
+}

@@ -77,10 +77,10 @@ export function PhoneStory({ steps }: { steps: StoryStep[] }) {
   );
 
   return (
-    <div ref={rootRef} className="mt-12 overflow-x-clip md:mt-16">
+    <div ref={rootRef} className="mt-9 overflow-x-clip md:mt-12">
       {/* Узкий экран: вкладки шагов, текст выбранного шага и телефон. */}
       <div className="lg:hidden">
-        <div role="tablist" aria-label={t("eyebrow")} className="grid grid-cols-4 gap-1.5 rounded-full bg-muted p-1.5">
+        <div role="tablist" aria-label={t("eyebrow")} className="grid grid-cols-4 gap-1 rounded-full border border-border bg-muted p-1">
           {steps.map((step, index) => (
             <button
               key={step.key}
@@ -93,8 +93,8 @@ export function PhoneStory({ steps }: { steps: StoryStep[] }) {
                 setActive(index);
               }}
               className={cx(
-                "relative h-9 focus-visible:focus-ring overflow-hidden rounded-full text-sm font-medium transition-colors",
-                index === active ? "bg-card text-foreground shadow-float" : "text-muted-foreground",
+                "relative h-11 overflow-hidden rounded-full text-sm font-medium transition-colors focus-visible:focus-ring",
+                index === active ? "bg-card text-primary shadow-float" : "text-muted-foreground",
               )}
             >
               <RollingNumber value={index + 1} />
@@ -109,19 +109,19 @@ export function PhoneStory({ steps }: { steps: StoryStep[] }) {
             </button>
           ))}
         </div>
-        <div id="how-step-panel" role="tabpanel" aria-live="polite" className="mt-6 flex min-h-[8.5rem] flex-col gap-2">
+        <div id="how-step-panel" role="tabpanel" aria-live="polite" className="mt-5 flex min-h-[9rem] flex-col gap-2 px-1">
           <span className="text-small font-medium text-muted-foreground">
             {t("progress", { number: active + 1, total: steps.length })}
           </span>
           <h3 className="text-h2 text-balance text-foreground">{current.title}</h3>
           <p className="text-body text-pretty text-muted-foreground">{current.text}</p>
         </div>
-        <div className="mt-8 rounded-hero bg-hero bg-linear-to-br from-hero to-hero-2 px-2 py-6 sm:px-5">{phone}</div>
+        <div className="mt-5 px-1 py-5">{phone}</div>
       </div>
 
       {/* Широкий экран: шаги прокручиваются, телефон прилип. */}
-      <div className="hidden lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
-        <ol className="divide-y divide-border border-y border-border">
+      <div className="hidden lg:grid lg:grid-cols-2 lg:gap-12 xl:gap-18">
+        <ol className="divide-y divide-border">
           {steps.map((step, index) => (
             <li
               key={step.key}
@@ -129,12 +129,12 @@ export function PhoneStory({ steps }: { steps: StoryStep[] }) {
                 stepRefs.current[index] = element;
               }}
               data-index={index}
-              className="flex min-h-[max(15rem,40vh)] items-center py-8 first:min-h-[max(19rem,45vh)] last:min-h-[max(20rem,50vh)]"
+              className="flex min-h-[clamp(15rem,36svh,22rem)] items-center py-6 first:min-h-[max(20rem,42svh)] last:min-h-[max(21rem,45svh)]"
             >
               <div
                 className={cx(
-                  "flex max-w-[30rem] flex-col gap-3 border-l-2 py-2 pl-6 transition-colors duration-500 motion-reduce:transition-none",
-                  index === active ? "border-primary" : "border-transparent",
+                  "flex w-full flex-col gap-3 rounded-card border border-l-2 p-6 transition-colors duration-500 motion-reduce:transition-none",
+                  index === active ? "border-border border-l-primary bg-background" : "border-transparent",
                 )}
               >
                 <span className="inline-flex items-center gap-3 text-small font-medium text-muted-foreground">
@@ -148,22 +148,22 @@ export function PhoneStory({ steps }: { steps: StoryStep[] }) {
                   </span>
                   {t("progress", { number: index + 1, total: steps.length })}
                 </span>
-                <h3 className="text-h1 text-balance text-foreground">{step.title}</h3>
-                <p className="text-lead text-pretty text-muted-foreground">{step.text}</p>
+                <h3 className="text-h1 tracking-[-0.038em] text-balance text-foreground">{step.title}</h3>
+                <p className="max-w-[28rem] text-lead text-pretty text-muted-foreground">{step.text}</p>
               </div>
             </li>
           ))}
         </ol>
         <div className="relative">
-          <div className="sticky top-[max(6rem,calc(50vh-18rem))] rounded-hero bg-hero bg-linear-to-br from-hero to-hero-2 px-6 py-6">
+          <div className="sticky top-[max(5.5rem,calc(50svh-18rem))] px-6 py-3">
             {phone}
-            <div aria-hidden className="mx-auto mt-6 flex w-fit gap-1.5">
+            <div aria-hidden className="mx-auto mt-4 flex w-fit gap-1.5">
               {steps.map((step, index) => (
                 <span
                   key={step.key}
                   className={cx(
                     "h-1.5 rounded-full transition-all duration-500",
-                    index === active ? "w-6 bg-hero-foreground" : "w-1.5 bg-hero-foreground/40",
+                    index === active ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/35",
                   )}
                 />
               ))}

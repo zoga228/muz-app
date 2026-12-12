@@ -6,6 +6,7 @@ import {
   CalendarClockIcon,
   CheckIcon,
   ArrowLeftIcon,
+  ArrowUpRightIcon,
   HandIcon,
   InfoIcon,
   ReceiptTextIcon,
@@ -47,6 +48,7 @@ export function LiveDemo() {
   const [log, setLog] = useState<Array<{ id: string; text: string }>>([]);
   const timers = useRef<number[]>([]);
   const chatRef = useRef<HTMLDivElement>(null);
+  const chatWindowRef = useRef<HTMLDivElement>(null);
   const firstQuestionRef = useRef<HTMLButtonElement>(null);
   const nextId = useRef(0);
   const isEmpty = messages.length === 0;
@@ -108,11 +110,9 @@ export function LiveDemo() {
   }
 
   return (
-    <div data-nav-surface="page" className="mt-6 grid gap-4 rounded-card bg-muted p-3 sm:p-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-4 lg:gap-y-0">
-      {/* Вопросы; на телефоне сразу под ними переписка, затем журнал */}
-
-      <div className="flex flex-col gap-3 px-3 pt-3 sm:px-5 sm:pt-5 order-1 lg:order-none lg:col-start-1 lg:row-start-1 lg:pb-6">
-        <h3 className="text-small font-medium text-muted-foreground">
+    <div className="grid gap-4 rounded-[1.25rem] bg-background p-3 text-foreground sm:p-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-5 lg:gap-y-0">
+      <div className="order-1 flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-3 sm:p-5 lg:order-none lg:col-start-1 lg:row-start-1">
+        <h3 className="text-small font-semibold text-foreground">
           {t("questions")}
         </h3>
         <ul className="flex flex-col gap-2">
@@ -123,13 +123,21 @@ export function LiveDemo() {
                 <button
                   ref={index === 0 ? firstQuestionRef : undefined}
                   type="button"
-                  onClick={() => ask(item)}
+                  onClick={(event) => {
+                    ask(item);
+                    if (event.detail > 0 && window.matchMedia("(width < 64rem)").matches) {
+                      chatWindowRef.current?.scrollIntoView({
+                        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+                        block: "start",
+                      });
+                    }
+                  }}
                   disabled={done || typing}
                   className={cx(
-                    "group flex focus-visible:focus-ring w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-body transition-[background-color,border-color,transform] duration-200",
+                    "group flex min-h-11 w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-body transition-colors duration-200 focus-visible:focus-ring sm:px-3.5",
                     done
                       ? "border-transparent bg-transparent text-muted-foreground"
-                      : "border-border bg-card text-foreground hover:-translate-y-0.5 hover:border-primary/40 disabled:hover:translate-y-0",
+                      : "border-border/80 bg-background text-foreground enabled:hover:border-primary/30 enabled:hover:bg-accent",
                   )}
                 >
                   <span className="min-w-0 flex-1">
@@ -140,7 +148,9 @@ export function LiveDemo() {
                       <CheckIcon aria-hidden className="size-4 text-success" />
                       {t("asked")}
                     </span>
-                  ) : null}
+                  ) : (
+                    <ArrowUpRightIcon aria-hidden className="size-4 shrink-0 text-accent-foreground motion-safe:transition-transform motion-safe:group-enabled:group-hover:translate-x-0.5 motion-safe:group-enabled:group-hover:-translate-y-0.5" />
+                  )}
                 </button>
               </li>
             );
@@ -148,7 +158,7 @@ export function LiveDemo() {
         </ul>
       </div>
 
-      <div className="flex flex-col gap-6 px-3 pb-3 sm:px-5 sm:pb-5 order-3 lg:order-none lg:col-start-1 lg:row-start-2">
+      <div className="order-3 flex min-w-0 flex-col gap-4 px-2 pb-2 sm:px-4 lg:order-none lg:col-start-1 lg:row-start-2 lg:pt-5">
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-small font-medium text-muted-foreground">
@@ -201,8 +211,8 @@ export function LiveDemo() {
       </div>
 
       {/* Окно переписки */}
-      <div className="flex h-[30rem] sm:h-[34rem] order-2 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 flex-col overflow-hidden rounded-[1.75rem] bg-card shadow-float ring-1 ring-border">
-        <div className="flex min-h-[4.5rem] flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border bg-card px-4 py-3 sm:px-5">
+      <div ref={chatWindowRef} className="order-2 flex h-[clamp(23rem,65svh,32rem)] min-w-0 scroll-mt-20 flex-col overflow-hidden rounded-card border border-border bg-card shadow-float lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="flex min-h-17 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border bg-card px-3 py-2.5 sm:px-5">
           <span className="text-sm font-semibold text-foreground">{t("chatTitle")}</span>
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-muted py-1 pr-3 pl-1 text-xs font-medium text-foreground">
             <Image src={AGENT_AVATAR} alt="" width={32} height={32} unoptimized className="size-8 shrink-0 rounded-full object-cover" />
@@ -214,7 +224,7 @@ export function LiveDemo() {
         <div
           ref={chatRef}
           aria-live="polite"
-          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-muted/50 px-4 py-5 sm:px-6"
+          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-muted bg-linear-to-br from-background via-background to-accent/65 px-3 py-5 sm:px-6"
         >
           <div className={cx("flex flex-col items-start gap-3", isEmpty ? "m-auto w-full max-w-[21rem]" : "max-w-[86%] self-start")}>
             <div className="flex items-end gap-2.5">
@@ -227,7 +237,7 @@ export function LiveDemo() {
               <button
                 type="button"
                 onClick={() => firstQuestionRef.current?.focus()}
-                className="group ml-[2.625rem] inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-3.5 py-2 text-left text-small font-medium text-accent-foreground transition-colors hover:bg-primary/15 focus-visible:focus-ring"
+                className="group ml-[2.625rem] inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/15 bg-card px-3 py-2 text-left text-small font-medium text-accent-foreground transition-colors hover:bg-accent focus-visible:focus-ring"
               >
                 <ArrowLeftIcon aria-hidden className="size-4 shrink-0 rotate-90 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 lg:rotate-0 lg:group-hover:-translate-x-0.5 lg:group-hover:translate-y-0" />
                 {t("composer")}
@@ -281,7 +291,7 @@ function AgentCard({ kind }: { kind: (typeof SCRIPT)[number]["card"] }) {
   const t = useTranslations("landing.demo.cards");
   if (kind === "slots") {
     return (
-      <div className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-border">
+      <div className="flex flex-wrap items-center gap-2.5 rounded-2xl bg-card p-3 ring-1 ring-border">
         <CalendarClockIcon
           aria-hidden
           className="size-5 shrink-0 text-primary"

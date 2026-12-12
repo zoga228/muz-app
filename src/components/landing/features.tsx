@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { AmbientVideo } from "./ambient-video";
 import { Bubble, cx, FeatureCard, IconDisc, markAccent, MiniCard, Section, SplitHeading } from "./primitives";
 import { RollingNumber } from "./rolling-number";
 import { RingingBell } from "./ringing-bell";
@@ -49,14 +50,14 @@ export async function Features() {
         title={t.rich("title", { mark: markAccent })}
       />
 
-      <div data-scroll-stagger className="mt-12 grid gap-4 md:mt-16 md:grid-cols-6 md:gap-6">
+      <div data-scroll-stagger className="mt-8 grid gap-3.5 md:mt-10 md:grid-cols-6 md:gap-5">
         {/* База знаний — широкая карточка */}
-        <FeatureCard className="md:col-span-6 lg:col-span-4 lg:flex-row lg:items-center lg:gap-10">
-          <div className="flex flex-1 flex-col gap-5">
+        <FeatureCard className="md:col-span-6 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-center md:gap-7 lg:col-span-4">
+          <div className="flex min-w-0 flex-col gap-4">
             <IconDisc icon={BookOpenCheckIcon} />
             <FeatureText title={t("items.knowledge.title")} text={t("items.knowledge.text")} />
           </div>
-          <MiniCard className="flex flex-1 flex-col gap-2.5">
+          <MiniCard className="flex flex-col gap-2.5">
             <Bubble from="client">{t("mock.question")}</Bubble>
             <Bubble from="agent">{t("mock.answer")}</Bubble>
             <div className="flex justify-end">
@@ -68,9 +69,12 @@ export async function Features() {
         </FeatureCard>
 
         {/* «Взять на себя» — инверсная плитка: заголовок сверху, описание прижато к низу */}
-        <div data-scroll-card data-nav-surface="dark" className="flex flex-col gap-5 rounded-hero bg-hero p-6 text-hero-foreground sm:p-8 md:col-span-6 lg:col-span-2">
-          <IconDisc icon={HandIcon} />
-          <h3 className="text-h2 text-balance">{t("items.handoff.title")}</h3>
+        <div data-scroll-card className="relative isolate flex flex-col gap-4 overflow-hidden rounded-hero bg-hero p-5 text-hero-foreground sm:p-7 md:col-span-6 lg:col-span-2">
+          <AmbientVideo />
+          <div className="flex items-start gap-3">
+            <IconDisc icon={HandIcon} tone="onHero" />
+            <h3 className="text-h2 text-balance">{t("items.handoff.title")}</h3>
+          </div>
           <RingingBell label={t("mock.ringBell")} />
           <div
             aria-hidden="true"
@@ -138,7 +142,7 @@ export async function Features() {
           </div>
           <FeatureText title={t("items.payment.title")} text={t("items.payment.text")} />
           <MiniCard className="mt-auto flex flex-col gap-3">
-            <div className="flex items-end justify-between gap-3">
+            <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
               <span className="text-small text-muted-foreground">{tHero("item")}</span>
               <RollingNumber className="text-h3 whitespace-nowrap" value={tHero("amount")} />
             </div>

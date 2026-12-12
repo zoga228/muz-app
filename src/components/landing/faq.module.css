@@ -1,8 +1,8 @@
 .section {
-  --faq-transition-height: clamp(7rem, 12vw, 11rem);
+  --faq-transition-height: clamp(6rem, 13vw, 12rem);
   position: relative;
   isolation: isolate;
-  padding-bottom: calc(var(--faq-transition-height) + 1.5rem);
+  padding-bottom: calc(var(--faq-transition-height) + 2rem);
 }
 
 .transition {
@@ -13,14 +13,9 @@
   background: linear-gradient(
     to bottom,
     transparent,
-    color-mix(in srgb, var(--hero) 16%, transparent) 24%,
-    color-mix(in srgb, var(--hero) 62%, transparent) 55%,
-    color-mix(in srgb, var(--hero) 91%, transparent) 80%,
+    color-mix(in srgb, var(--hero) 12%, transparent) 24%,
+    color-mix(in srgb, var(--hero) 50%, transparent) 52%,
+    color-mix(in srgb, var(--hero) 89%, transparent) 79%,
     var(--hero)
   );
-}
-
-.darkEdge {
-  position: absolute;
-  inset: 43% 0 0;
 }
