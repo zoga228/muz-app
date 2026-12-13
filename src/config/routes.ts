@@ -3,6 +3,7 @@
  */
 export const ROUTES = {
   landing: "/",
+  privacy: "/privacy",
   /** Мастер создания агента (этап 3). */
   start: "/start",
 

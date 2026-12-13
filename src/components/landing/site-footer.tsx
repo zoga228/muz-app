@@ -14,7 +14,7 @@ const FOOTER_LINK =
   "inline-flex min-h-8 items-center rounded-sm text-hero-muted underline-offset-4 outline-none transition-colors hover:text-hero-foreground hover:underline focus-visible:ring-2 focus-visible:ring-hero-foreground";
 const FOOTER_HEADING = "font-medium tracking-[0.12em] uppercase text-hero-foreground";
 
-/** Подвал: название из конфига, год из кода, ссылки-якоря. Юридических страниц пока нет — ссылок на них тоже. */
+/** Подвал: название из конфига, год из кода, ссылки на разделы и страницы сайта. */
 export async function SiteFooter() {
   const [t, tNav] = await Promise.all([getTranslations("landing.footer"), getTranslations("landing.nav")]);
   // Год — по времени Алматы: страница собирается заранее и пересобирается раз в сутки.
@@ -65,6 +65,11 @@ export async function SiteFooter() {
               <li>
                 <Link href={ROUTES.start} className={FOOTER_LINK}>
                   {tNav("cta")}
+                </Link>
+              </li>
+              <li>
+                <Link href={ROUTES.privacy} className={FOOTER_LINK}>
+                  {t("privacy")}
                 </Link>
               </li>
             </ul>

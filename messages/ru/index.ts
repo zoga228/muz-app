@@ -12,9 +12,10 @@ import errors from "./errors.json";
 import inbox from "./inbox.json";
 import landing from "./landing.json";
 import plans from "./plans.json";
+import privacy from "./privacy.json";
 import settings from "./settings.json";
 
-const messages = { app, auth, channels, common, emails, errors, inbox, landing, plans, settings };
+const messages = { app, auth, channels, common, emails, errors, inbox, landing, plans, privacy, settings };
 
 export default messages;
 export type Messages = typeof messages;
