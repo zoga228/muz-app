@@ -85,20 +85,21 @@ npm run dev
 |---|---|---|
 | Отправка писем (SMTP) | в `.env`: `EMAIL_PROVIDER=smtp`, `SMTP_URL`, `EMAIL_FROM` | письма видны в терминале и на `/dev/outbox` |
 | WhatsApp кнопкой Meta | в `.env`: `META_APP_ID`, `META_WA_CONFIG_ID`, `META_APP_SECRET` (см. ниже) | в разделе «Каналы» доступен только симулятор |
-| Instagram (вход через Instagram) | в `.env`: `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` | в разделе «Каналы» доступен только симулятор |
+| Instagram через Meta Unified Login | в `.env`: `META_APP_ID`, `META_APP_SECRET`, `META_IG_CONFIG_ID` | в разделе «Каналы» доступен только симулятор |
 
 Список будет дополняться с каждым этапом.
 
 ## Каналы WhatsApp и Instagram
 
-Раздел «Каналы» в кабинете: подключение номера WhatsApp кнопкой Meta, аккаунта Instagram — входом в Instagram, и симулятор для каждого канала. Сообщения клиентов приходят на вебхук, записываются как события, обрабатываются очередью `channels.inbound` и видны в разделе «Инбокс». Ответов из кабинета и агента пока нет: они появятся на этапах 3–5.
+В разделе «Каналы» можно подключить номер WhatsApp и профессиональные аккаунты Instagram через Meta или воспользоваться симулятором. Сообщения клиентов приходят на вебхук, записываются как события, обрабатываются очередью `channels.inbound` и видны в разделе «Инбокс». Ответы из кабинета и от агента появятся на этапах 3–5.
 
 **Настройка приложения Meta** (developers.facebook.com → ваше приложение):
 
-1. В `.env` (или в переменных окружения сервера) заполните `META_*` и `INSTAGRAM_*` из `.env.example`. `META_WEBHOOK_VERIFY_TOKEN` — любая длинная случайная строка.
+1. В `.env` (или в переменных окружения сервера) задайте `META_APP_ID` и `META_APP_SECRET` из **App settings → Basic**. Для `META_WEBHOOK_VERIFY_TOKEN` используйте длинную случайную строку.
 2. WhatsApp → Configuration → Webhook: адрес `<APP_PUBLIC_URL>/api/webhooks/whatsapp`, Verify token — значение `META_WEBHOOK_VERIFY_TOKEN`. Подпишитесь на поле `messages` (и `smb_message_echoes`, если используете совместный режим с приложением WhatsApp Business).
 3. Facebook Login for Business → Configurations: конфигурация для WhatsApp Embedded Signup; её ID — `META_WA_CONFIG_ID`. В «Allowed domains» для JavaScript SDK добавьте домен сайта.
-4. Instagram → API setup with Instagram login → Webhooks: адрес `<APP_PUBLIC_URL>/api/webhooks/instagram`, тот же Verify token, поля `messages` и `comments`. В «Business login settings» → OAuth redirect URI: `<APP_PUBLIC_URL>/api/channels/instagram/callback`.
+4. Instagram → **API setup with Unified login** → создайте или выберите конфигурацию с профессиональным аккаунтом Instagram и разрешениями `instagram_basic`, `instagram_manage_messages`, `instagram_manage_comments`. Сохраните её ID в `META_IG_CONFIG_ID` и задайте Redirect URL `<APP_PUBLIC_URL>/api/channels/instagram/callback`. `APP_PUBLIC_URL` должен указывать на публичный HTTPS-адрес кабинета, с которого начинается вход.
+5. В той же вкладке настройте вебхук Instagram на `<APP_PUBLIC_URL>/api/webhooks/instagram`, укажите Verify token и подпишитесь на поля `messages` и `comments`. В «Каналы» → «Подключить Instagram» выберите бизнес-портфолио и нужные аккаунты. Приложение подпишет каждый выбранный аккаунт на вебхуки. Для теста в режиме разработки используйте профессиональный аккаунт с ролью в приложении Meta.
 
 Вебхуки проверяют подпись `X-Hub-Signature-256` секретом приложения. События, подписанные секретом симулятора, попадают только в каналы-симуляторы.
 

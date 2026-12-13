@@ -1,5 +1,5 @@
 /**
- * Разбор вебхука Instagram API с входом через Instagram (`object: "instagram"`).
+ * Разбор вебхуков Direct от Instagram API (`object: "instagram"`).
  *
  * `entry[].id` — id нашего профессионального аккаунта; `entry[].messaging[]` — сообщения.
  * Сообщение с `is_echo` отправил сам аккаунт (владелец из приложения Instagram или наш API):

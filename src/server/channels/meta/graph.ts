@@ -25,9 +25,9 @@ export type MetaClient = {
   request<T>(url: string, init?: { method?: "GET" | "POST"; query?: Record<string, string>; json?: unknown; form?: Record<string, string>; token?: string }): Promise<T>;
 };
 
-export function graphUrl(host: "facebook" | "instagram", path: string): string {
+export function graphUrl(host: "facebook" | "instagram", path: string, version = env().META_GRAPH_VERSION): string {
   const base = host === "facebook" ? "https://graph.facebook.com" : "https://graph.instagram.com";
-  return `${base}/${env().META_GRAPH_VERSION}/${path.replace(/^\//, "")}`;
+  return `${base}/${version}/${path.replace(/^\//, "")}`;
 }
 
 export function createMetaClient(fetchImpl: FetchLike = fetch): MetaClient {

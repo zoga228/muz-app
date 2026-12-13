@@ -9,7 +9,7 @@ import { prisma } from "@/server/db";
 import { tenantDb } from "@/server/db/tenant";
 import { ChannelError } from "@/server/channels/errors";
 import { listConversations, listMessages } from "@/server/channels/inbox";
-import { connectInstagram } from "@/server/channels/instagram/connect";
+import { connectInstagram, instagramAuthorizeUrl } from "@/server/channels/instagram/connect";
 import { ingestWebhook } from "@/server/channels/ingest";
 import type { MetaClient } from "@/server/channels/meta/graph";
 import { MetaApiError } from "@/server/channels/meta/graph";
@@ -64,10 +64,10 @@ function waBody(phoneNumberId: string, from: string, id: string, text: string, n
 
 /** Подставной Graph API: отвечает по началу пути, запоминает вызовы. */
 function fakeMeta(routes: Record<string, unknown | Error>) {
-  const calls: Array<{ url: string; method?: string }> = [];
+  const calls: Array<{ url: string; method?: string; query?: Record<string, string>; form?: Record<string, string> }> = [];
   const client: MetaClient = {
-    async request<T>(url: string, init: { method?: string } = {}) {
-      calls.push({ url, method: init.method });
+    async request<T>(url: string, init: NonNullable<Parameters<MetaClient["request"]>[1]> = {}) {
+      calls.push({ url, method: init.method, query: init.query, form: init.form });
       const key = Object.keys(routes).find((prefix) => url.includes(prefix));
       if (!key) throw new Error(`неожиданный запрос ${url}`);
       const value = routes[key];
@@ -82,13 +82,13 @@ beforeEach(() => {
   process.env.META_APP_ID = "1234567890";
   process.env.META_APP_SECRET = META_SECRET;
   process.env.META_WA_CONFIG_ID = "9876543210";
-  process.env.INSTAGRAM_APP_ID = "5555555555";
+  process.env.META_IG_CONFIG_ID = "5555555555";
   process.env.INSTAGRAM_APP_SECRET = IG_SECRET;
   resetEnvCache();
 });
 
 afterEach(() => {
-  for (const name of ["META_APP_ID", "META_APP_SECRET", "META_WA_CONFIG_ID", "INSTAGRAM_APP_ID", "INSTAGRAM_APP_SECRET"]) {
+  for (const name of ["META_APP_ID", "META_APP_SECRET", "META_WA_CONFIG_ID", "META_IG_CONFIG_ID", "INSTAGRAM_APP_SECRET"]) {
     delete process.env[name];
   }
   resetEnvCache();
@@ -297,18 +297,31 @@ describe("подключение и отключение", () => {
     expect(calls).toEqual([]);
   });
 
-  it("Instagram: код → долгий токен → профиль → подписка; сообщения Direct приходят в инбокс", async () => {
+  it("Instagram Unified Login подключает все выбранные аккаунты; сообщения Direct приходят в инбокс", async () => {
     const { workspace, user } = await createWorkspaceWithOwner();
     const accountId = `17841${Date.now()}`;
-    const { client } = fakeMeta({
-      "api.instagram.com/oauth/access_token": { data: [{ access_token: "short", user_id: "1", permissions: "x" }] },
-      "graph.instagram.com/access_token": { access_token: "long-token", expires_in: 5_184_000 },
-      "me/subscribed_apps": { success: true },
-      "/me": { user_id: accountId, username: "salon.almaty", id: "app-scoped" },
+    const secondAccountId = `${accountId}2`;
+    const { client, calls } = fakeMeta({
+      "oauth/access_token": { access_token: "system-user-token" },
+      "me/assigned_instagram_accounts": { data: [{ id: accountId, username: "salon.almaty" }, { id: secondAccountId }] },
+      "/me": { client_business_id: "8888888888", id: "app-scoped" },
+      "subscribed_apps": { success: true },
     });
-    const channel = await connectInstagram({ workspaceId: workspace.id, actorUserId: user.id, code: "AQB-code#_" }, client);
-    expect(channel).toMatchObject({ type: "INSTAGRAM", impl: "REAL", externalId: accountId, name: "@salon.almaty" });
-    expect(decryptJson<{ accessToken: string }>(channel.secrets!, `channel:${channel.id}`).accessToken).toBe("long-token");
+    const url = new URL(instagramAuthorizeUrl("oauth-state"));
+    expect(`${url.origin}${url.pathname}`).toBe("https://www.facebook.com/dialog/oauth");
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({ client_id: "1234567890", config_id: "5555555555", state: "oauth-state", prompt: "login" });
+
+    const [channel, second] = await connectInstagram({ workspaceId: workspace.id, actorUserId: user.id, code: "AQB-code" }, client);
+    expect(channel).toMatchObject({
+      type: "INSTAGRAM", impl: "REAL", externalId: accountId, name: "@salon.almaty",
+      details: { businessId: "8888888888", configId: "5555555555", tokenExpiresAt: null },
+    });
+    expect(second.externalId).toBe(secondAccountId);
+    expect(decryptJson<{ accessToken: string }>(channel.secrets!, `channel:${channel.id}`).accessToken).toBe("system-user-token");
+    expect(calls.every((call) => call.url.startsWith("https://graph.facebook.com/v27.0/"))).toBe(true);
+    expect(calls.filter((call) => call.method === "POST")).toEqual([accountId, secondAccountId].map((id) => expect.objectContaining({
+      url: expect.stringContaining(`/${id}/subscribed_apps`), form: { subscribed_fields: "messages,comments" },
+    })));
 
     const body = JSON.stringify({
       object: "instagram",
@@ -320,8 +333,31 @@ describe("подключение и отключение", () => {
         },
       ],
     });
-    expect(await ingestAndProcess("INSTAGRAM", body, signBody(body, IG_SECRET))).toMatchObject({ ok: true, accepted: 1 });
+    expect(await ingestAndProcess("INSTAGRAM", body, signBody(body, META_SECRET))).toMatchObject({ ok: true, accepted: 1 });
     const [conversation] = await listConversations(workspace.id);
     expect(conversation).toMatchObject({ preview: "Здравствуйте", contact: { handle: "IGSID1" } });
+  });
+
+  it("Instagram сохраняет прежнее подключение, если Meta отклонила подписку одного из аккаунтов", async () => {
+    const { workspace } = await createWorkspaceWithOwner();
+    const accountId = `17842${Date.now()}`;
+    const existing = await saveRealChannel({
+      workspaceId: workspace.id, actorUserId: null, type: "INSTAGRAM", externalId: accountId,
+      name: "@old", details: {}, secrets: { accessToken: "old-token" },
+    });
+    const secondAccountId = `${accountId}2`;
+    const { client } = fakeMeta({
+      "oauth/access_token": { access_token: "new-token" },
+      "me/assigned_instagram_accounts": { data: [{ id: accountId, username: "new" }, { id: secondAccountId }] },
+      "/me": { client_business_id: "8888888888" },
+      [`${accountId}/subscribed_apps`]: { success: true },
+      [`${secondAccountId}/subscribed_apps`]: { success: false },
+    });
+
+    await expect(connectInstagram({ workspaceId: workspace.id, actorUserId: null, code: "AQB-code" }, client))
+      .rejects.toMatchObject({ code: "meta_failed" });
+    expect(await listChannels(workspace.id)).toMatchObject([{ id: existing.id, name: "@old" }]);
+    const stored = await prisma.channel.findUniqueOrThrow({ where: { id: existing.id } });
+    expect(stored.secrets).toBe(existing.secrets);
   });
 });

@@ -79,55 +79,67 @@ function isUniqueViolation(error: unknown): boolean {
  * в другом воркспейсе — `already_connected` (уникальный ключ в базе).
  */
 export async function saveRealChannel(input: RealChannelInput) {
-  const db = tenantDb(input.workspaceId);
-  const existing = await db.channel.findFirst({
-    where: { type: input.type, impl: "REAL", externalId: input.externalId },
-    select: { id: true },
-  });
-
-  let channelId: string;
-  if (existing) {
-    channelId = existing.id;
-  } else {
-    try {
-      channelId = (
-        await db.channel.create({
-          data: {
-            workspaceId: input.workspaceId,
-            type: input.type,
-            impl: "REAL",
-            externalId: input.externalId,
-            name: input.name,
-          },
-          select: { id: true },
-        })
-      ).id;
-    } catch (error) {
-      if (isUniqueViolation(error)) throw new ChannelError("already_connected");
-      throw error;
-    }
-  }
-
-  // Контекст шифрования привязывает токены к этому каналу: в другую запись их не перенести.
-  const channel = await db.channel.update({
-    where: { id: channelId },
-    data: {
-      status: "ACTIVE",
-      name: input.name,
-      details: input.details,
-      secrets: encryptJson(input.secrets, `channel:${channelId}`),
-      lastError: input.lastError ?? null,
-      connectedAt: now(),
-    },
-  });
-  await recordAudit({
-    workspaceId: input.workspaceId,
-    actorUserId: input.actorUserId,
-    action: existing ? "channel.reconnected" : "channel.connected",
-    target: `channel:${channelId}`,
-    meta: { type: input.type, impl: "REAL" },
-  });
+  const [channel] = await saveRealChannels(input.workspaceId, [input]);
   return channel;
+}
+
+/** Все выбранные при входе аккаунты сохраняются вместе с записями журнала. */
+export async function saveRealChannels(workspaceId: string, inputs: Omit<RealChannelInput, "workspaceId">[]) {
+  const db = tenantDb(workspaceId);
+  const persist = () => db.$transaction(async (tx) => {
+    const channels = [];
+    for (const input of inputs) {
+      const existing = await tx.channel.findFirst({
+        where: { type: input.type, impl: "REAL", externalId: input.externalId },
+        select: { id: true },
+      });
+      const { id: channelId } = existing ?? await tx.channel.create({
+        data: {
+          workspaceId,
+          type: input.type,
+          impl: "REAL",
+          externalId: input.externalId,
+          name: input.name,
+        },
+        select: { id: true },
+      });
+
+      // Контекст шифрования привязывает токены к этому каналу: в другую запись их не перенести.
+      const channel = await tx.channel.update({
+        where: { id: channelId },
+        data: {
+          status: "ACTIVE",
+          name: input.name,
+          details: input.details,
+          secrets: encryptJson(input.secrets, `channel:${channelId}`),
+          lastError: input.lastError ?? null,
+          connectedAt: now(),
+        },
+      });
+      await recordAudit({
+        workspaceId,
+        actorUserId: input.actorUserId,
+        action: existing ? "channel.reconnected" : "channel.connected",
+        target: `channel:${channelId}`,
+        meta: { type: input.type, impl: "REAL" },
+      }, tx);
+      channels.push(channel);
+    }
+    return channels;
+  });
+
+  try {
+    return await persist();
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+  }
+  // Параллельное подключение своего канала могло успеть создать запись. Перечитываем в новой транзакции.
+  try {
+    return await persist();
+  } catch (error) {
+    if (isUniqueViolation(error)) throw new ChannelError("already_connected");
+    throw error;
+  }
 }
 
 /**

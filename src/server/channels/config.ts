@@ -14,11 +14,11 @@ export function whatsAppRealConfig(): WhatsAppClientConfig | null {
   return { appId: config.META_APP_ID, configId: config.META_WA_CONFIG_ID, graphVersion: config.META_GRAPH_VERSION };
 }
 
-/** Instagram через вход в Instagram: свой App ID и секрет. */
-export function instagramRealConfig(): { appId: string; appSecret: string } | null {
+/** Instagram Unified Login использует приложение Meta и отдельную конфигурацию входа. */
+export function instagramRealConfig(): { appId: string; appSecret: string; configId: string } | null {
   const config = env();
-  if (!config.INSTAGRAM_APP_ID || !config.INSTAGRAM_APP_SECRET) return null;
-  return { appId: config.INSTAGRAM_APP_ID, appSecret: config.INSTAGRAM_APP_SECRET };
+  if (!config.META_APP_ID || !config.META_APP_SECRET || !config.META_IG_CONFIG_ID) return null;
+  return { appId: config.META_APP_ID, appSecret: config.META_APP_SECRET, configId: config.META_IG_CONFIG_ID };
 }
 
 /** Чего не хватает до настоящего подключения — для подсказки владельцу установки. */
@@ -29,9 +29,11 @@ export function missingMetaSettings(): { whatsapp: string[]; instagram: string[]
     !config.META_WA_CONFIG_ID && "META_WA_CONFIG_ID",
     !config.META_APP_SECRET && "META_APP_SECRET",
   ].filter((name): name is string => Boolean(name));
-  const instagram = [!config.INSTAGRAM_APP_ID && "INSTAGRAM_APP_ID", !config.INSTAGRAM_APP_SECRET && "INSTAGRAM_APP_SECRET"].filter(
-    (name): name is string => Boolean(name),
-  );
+  const instagram = [
+    !config.META_APP_ID && "META_APP_ID",
+    !config.META_APP_SECRET && "META_APP_SECRET",
+    !config.META_IG_CONFIG_ID && "META_IG_CONFIG_ID",
+  ].filter((name): name is string => Boolean(name));
   return { whatsapp, instagram };
 }
 

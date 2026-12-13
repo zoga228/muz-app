@@ -3,6 +3,7 @@ export type ChannelErrorCode =
   | "not_configured"
   | "already_connected"
   | "meta_failed"
+  | "no_instagram_accounts"
   | "not_found"
   | "invalid_state"
   | "cancelled";

@@ -94,7 +94,7 @@ export default async function ChannelsPage({ searchParams }: { searchParams: Pro
               type === "WHATSAPP" && whatsApp ? (
                 <WhatsAppConnectButton appId={whatsApp.appId} configId={whatsApp.configId} graphVersion={whatsApp.graphVersion} />
               ) : (
-                // Обычная ссылка, не клиентский переход: адрес уводит на instagram.com.
+                // Обычная ссылка, не клиентский переход: адрес уводит на Meta.
                 <a href="/api/channels/instagram/start" className={buttonVariants()}>
                   {t("connect.INSTAGRAM")}
                 </a>

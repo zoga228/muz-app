@@ -4,7 +4,7 @@
  * В `meta` не кладём секреты и тексты переписки.
  */
 import type { Prisma } from "@/server/db";
-import { tenantDb } from "@/server/db/tenant";
+import { tenantDb, type TenantDb } from "@/server/db/tenant";
 
 export type AuditEntry = {
   workspaceId: string;
@@ -17,8 +17,8 @@ export type AuditEntry = {
   meta?: Prisma.InputJsonValue;
 };
 
-export async function recordAudit(entry: AuditEntry): Promise<void> {
-  await tenantDb(entry.workspaceId).auditLog.create({
+export async function recordAudit(entry: AuditEntry, db: Pick<TenantDb, "auditLog"> = tenantDb(entry.workspaceId)): Promise<void> {
+  await db.auditLog.create({
     data: {
       workspaceId: entry.workspaceId,
       actorUserId: entry.actorUserId,

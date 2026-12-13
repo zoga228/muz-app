@@ -1,7 +1,7 @@
 /**
  * Адреса подключения Instagram: `/api/channels/instagram/start` и `/callback`.
  *
- * Состояние (`state`) — случайная строка в httpOnly-cookie вместе с id воркспейса: возврат от Instagram
+ * Состояние (`state`) — случайная строка в httpOnly-cookie вместе с id воркспейса: возврат от Meta
  * принимается, только если он пришёл в тот же браузер и в тот же воркспейс, откуда начали.
  */
 import { cookies } from "next/headers";
@@ -62,11 +62,11 @@ export async function finishInstagram(request: Request): Promise<Response> {
   const saved = store.get(STATE_COOKIE)?.value ?? "";
   store.delete({ name: STATE_COOKIE, path: "/api/channels/instagram" });
 
-  if (params.get("error")) return back(request, { error: "cancelled" });
   const [state, workspaceId] = saved.split(".");
   if (!state || state !== params.get("state") || workspaceId !== ctx.workspace.id) {
     return back(request, { error: "invalid_state" });
   }
+  if (params.get("error")) return back(request, { error: "cancelled" });
   const code = params.get("code");
   if (!code) return back(request, { error: "invalid_state" });
 
