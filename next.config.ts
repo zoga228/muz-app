@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // Пакеты, которые работают только на сервере и не должны попадать в сборку страниц.
   serverExternalPackages: ["pg", "pg-boss", "nodemailer"],
+  outputFileTracingIncludes: { "/*": ["./prisma/supabase-root-ca-2021.crt"] },
   turbopack: {
     // Корень проекта задан явно: иначе Next.js находит посторонний package-lock.json выше по дереву.
     root: process.cwd(),

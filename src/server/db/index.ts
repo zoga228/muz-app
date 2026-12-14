@@ -6,13 +6,14 @@
  * таблиц (пользователи, сессии), для поиска «по внешнему id» в вебхуках и для миграций.
  */
 import { PrismaPg } from "@prisma/adapter-pg";
+import { databaseUrl } from "@/config/database";
 import { PrismaClient } from "@/generated/prisma/client";
 
 const globalForPrisma = globalThis as unknown as { __muzPrisma?: PrismaClient };
 
 function getClient(): PrismaClient {
   if (!globalForPrisma.__muzPrisma) {
-    const connectionString = process.env.DATABASE_URL;
+    const connectionString = databaseUrl("app");
     if (!connectionString) {
       throw new Error("DATABASE_URL не задан. Запустите проект через `npm run dev` или заполните .env.");
     }

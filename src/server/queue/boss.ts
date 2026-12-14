@@ -7,6 +7,7 @@
  * Экземпляр создаётся при первом обращении, а не при импорте.
  */
 import { PgBoss } from "pg-boss";
+import { databaseUrl } from "@/config/database";
 
 export type QueueRole = "web" | "worker";
 
@@ -30,8 +31,7 @@ export function startQueue(options: { role?: QueueRole } = {}): Promise<PgBoss> 
     return existing.ready;
   }
 
-  // Очереди — прямое подключение, если оно задано отдельно (у Neon DATABASE_URL идёт через пул соединений).
-  const connectionString = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+  const connectionString = databaseUrl("queue");
   if (!connectionString) {
     return Promise.reject(new Error("DATABASE_URL не задан. Запустите проект через `npm run dev` или заполните .env."));
   }

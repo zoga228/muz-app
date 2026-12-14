@@ -18,9 +18,11 @@ const schema = z.object({
   APP_PUBLIC_URL: z.url().default("http://localhost:3000"),
 
   /** Строка подключения к PostgreSQL. Локально её подставляет `npm run dev` (встроенная база). */
-  DATABASE_URL: z.string().min(1, "DATABASE_URL не задан"),
+  DATABASE_URL: optionalString,
   /** Прямое подключение без пула соединений (Neon). Его берут миграции и очередь задач; без него — DATABASE_URL. */
   DATABASE_URL_UNPOOLED: optionalString,
+  /** Адрес сеансового пула Supabase. При наличии заменяет DATABASE_URL и DATABASE_URL_UNPOOLED. */
+  SUPABASE_DATABASE_URL: optionalString,
 
   /** Секрет подписи сессий, не короче 32 символов. */
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET должен быть не короче 32 символов"),
@@ -57,6 +59,9 @@ const schema = z.object({
   META_WEBHOOK_VERIFY_TOKEN: optionalString,
   /** Секрет прежнего Instagram Login для уже подключённых вебхуков. */
   INSTAGRAM_APP_SECRET: optionalString,
+}).refine((config) => Boolean(config.DATABASE_URL || config.SUPABASE_DATABASE_URL), {
+  path: ["DATABASE_URL"],
+  message: "Укажите DATABASE_URL или SUPABASE_DATABASE_URL",
 });
 
 export type Env = z.infer<typeof schema>;
